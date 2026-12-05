@@ -1,5 +1,12 @@
 # Changelog
 
+## [Unreleased]
+
+### Changed / 变更
+
+- 适配专用回调 Context 与 SDK 分类包。 CI 与发布构建继续通过 `go get github.com/AlonaBot/AlonaBot@latest` 选择最新发布的 SDK。
+- Use dedicated callback Context types and SDK category packages. CI and release builds continue selecting the latest published SDK with `go get github.com/AlonaBot/AlonaBot@latest`.
+
 ## [0.2.3]
 
 - Preserve the AstrBot logo animation in a smaller WebP for plugin-store listing.

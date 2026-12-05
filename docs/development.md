@@ -2,6 +2,8 @@
 
 使用 `go.mod` 声明的 Go 版本。CI 与发布构建先运行 `go get github.com/AlonaBot/AlonaBot@latest`，再用此次解析的 SDK 构建匹配的 CLI。为复现 CI，本地也先运行同一条更新命令；`go.mod` 与 `go.sum` 记录可直接使用的 SDK 基线。CI 的安装命令见 [Component quality](../.github/workflows/ci.yml)。在仓库根目录运行：
 
+当前分类 SDK 入口需要 Core SDK 归类改动（[Core #384](https://github.com/AlonaBot/AlonaBot/pull/384)）的正式发布版本。`@latest` 在该版本发布前仍会选择 v0.5.0，构建会因缺少分类包而失败；发布包含这些入口的 Core 版本后再验证 CI 与打包。
+
 ```fish
 go vet ./...
 go test -race ./...

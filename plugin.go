@@ -11,6 +11,7 @@ import (
 	"github.com/AlonaBot/AlonaBot/sdk"
 	"github.com/AlonaBot/AlonaBot/sdk/media"
 	"github.com/AlonaBot/AlonaBot/sdk/message"
+	permissionapi "github.com/AlonaBot/AlonaBot/sdk/permission"
 )
 
 const (
@@ -35,7 +36,7 @@ func New() *sdk.Plugin {
 
 func newPlugin(source *pictureSource) *sdk.Plugin {
 	plugin := sdk.NewPlugin()
-	plugin.Regex(trigger).ID("setu").Permission(sdk.Anyone).Handle(func(ctx *sdk.Context) error {
+	plugin.Regex(trigger).ID("setu").Permission(permissionapi.Anyone).Handle(func(ctx *sdk.CommandContext) error {
 		values := ctx.Config()
 		settings := config{
 			forwardMode: values.String("forward_mode"),
@@ -80,7 +81,7 @@ func parseCount(text string) int {
 	return count
 }
 
-func sendPictures(ctx *sdk.Context, source *pictureSource, settings config, count int) error {
+func sendPictures(ctx *sdk.CommandContext, source *pictureSource, settings config, count int) error {
 	pictures, err := source.collect(ctx, count)
 	if err != nil {
 		return fmt.Errorf("collect pictures: %w", err)
