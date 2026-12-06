@@ -1,7 +1,15 @@
 {
-  "recipient": {
+  "forward_mode": {
     "type": "string",
-    "description": "Greeting recipient",
-    "default": "AlonaBot"
+    "description": "OneBot 11 illustration delivery",
+    "options": ["off", "multi", "always"],
+    "labels": ["Image chain", "Forward multiple images", "Always forward"],
+    "default": "off"
+  },
+  "max_pictures": {
+    "type": "int",
+    "description": "Maximum number of illustrations per request",
+    "default": 10,
+    "slider": {"min": 1, "max": 10, "step": 1}
   }
 }

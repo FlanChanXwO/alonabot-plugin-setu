@@ -1,65 +1,33 @@
-# AlonaBot Go plugin template
+# AlonaBot Setu Plugin
 
-[English](README.md) · [简体中文](README.zh-CN.md)
+[简体中文](README.zh-CN.md)
 
-Create an AlonaBot Go plugin with the Core coding standards, integration testing, i18n, bilingual documentation and GitHub automation already in place. This repository is intended to be published as `FlanChanXwO/alonabot-plugin-template`, based on the organization template `AlonaBot/alonabot-plugin-template`. Official and personal plugins can use the same layout and contribution workflow.
+Send “来份色图” in chat for one random non-R18 illustration at its original size. Use “来1份色图”, “来二份色图”, or “来三份色图” for a specific count, from 1 to 10. The Chinese form “两” also means two. These phrases replace `/setu`.
 
-## Create your plugin
+## Set the per-request limit
 
-1. Choose **Use this template → Create a new repository** on GitHub. Name the repository `alonabot-plugin-<name>`.
-2. Clone your new repository and run the rename script from its root:
+`max_pictures` defaults to `10` and accepts integers from 1 to 10. Set it to `3`, for example, to allow “来三份色图”. “来四份色图” reports the limit without contacting the image source. This setting applies to every adapter and delivery mode.
 
-```fish
-bash scripts/rename.sh AlonaBot builtin
-```
+## Choose how OneBot 11 sends pictures
 
-This example prepares `AlonaBot/alonabot-plugin-builtin`. For a personal plugin, supply your account and a lowercase short name such as `my-plugin`; omit the `alonabot-plugin-` prefix. Hyphens are removed from the Go package name (`myplugin`). The script runs once on an unrenamed template and uses ordinary file moves.
+Set `forward_mode` in the AlonaBot plugin configuration:
 
-Review these replacements before developing:
-
-| Location | Replace or review |
+| Value | OneBot 11 delivery |
 | --- | --- |
-| [go.mod](go.mod), Go imports | `github.com/OWNER/alonabot-plugin-example` → your module path |
-| [plugin.go](plugin.go), [plugin_test.go](plugin_test.go), [internal/example](internal/example) | `example` package and implementation directory → your Go package name |
-| [cmd/alonabot-plugin-example](cmd/alonabot-plugin-example) | executable directory → `alonabot-plugin-<name>` |
-| [plugin.yaml](plugin.yaml) | ID, name, author, source and description; source must match the new repository |
-| [LICENSE](LICENSE) | `OWNER` and copyright year |
-| Documentation, public skills and GitHub settings | renamed paths, project introduction, labels, optional assignees and repository URLs |
+| `off` (default) | One image chain |
+| `multi` | Direct for one image; merged forward for several |
+| `always` | Merged forward even for one image |
 
-The script replaces the module path, imports, package names, directories, plugin ID/name/source/author, copyright holder and matching public text. Edit the description, copyright year and project-specific documentation yourself. Instructions for manual replacement are in [development](docs/development.md).
+Other adapters always receive one image chain. The plugin validates originals before sending and requests only the missing images, for up to two replacement rounds. An upstream 5xx ends the request immediately. If delivery fails, the plugin replies once in Chinese.
 
-## Run the example
+## Test and package locally
 
-Use the Go version declared in `go.mod` (managed with asdf locally). Keep the template's SDK declaration `latest` and obtain it with the same command used in CI:
+Use the SDK and matching CLI specified by `go.mod`. Run `alonabot run .` and enter “来份色图” in the console. This accesses the live image source; see the [development guide](docs/development.md) for offline checks.
 
-```fish
-go get github.com/AlonaBot/AlonaBot@latest
-go mod download github.com/AlonaBot/AlonaBot
-env GOTOOLCHAIN=(go env GOVERSION) go -C (go list -m -f '{{.Dir}}' github.com/AlonaBot/AlonaBot) install ./cmd/alonabot
-alonabot run . --data-dir ./data
-```
+For Linux amd64, run `alonabot pack . --target linux/amd64`. See the [contribution guide](CONTRIBUTING.md#packaging-and-release) for the release workflow.
 
-Add the Go bin directory to PATH. Type `/hello` in the interactive terminal: the default reply is `Hello AlonaBot`. Development mode reloads source changes. Configuration, supported locales and platform usage are described in [usage](docs/usage.md).
+## Development
 
-Go resolves `latest` to a concrete version and updates `go.mod`/`go.sum`. Review those changes in your derived repository. CI and releases retain the organization template's `go get ...@latest` step.
+Generated from FlanChanXwO/alonabot-plugin-template and organized like the RSS plugin. SDK updates use `@latest` in CI and release builds; build the CLI from the resolved SDK.
 
-## Develop, test and release
-
-`plugin.go` constructs the plugin, `internal/example/register.go` registers all commands, `internal/example/handler/` holds one file per command, and business logic belongs to `internal/example/`. `cmd/alonabot-plugin-example/main.go` calls `sdk.Run`. Commands use the root plugin directly.
-
-```fish
-go build ./...
-go vet ./...
-go test ./...
-alonabot check .
-alonabot test .
-alonabot pack . --target linux/amd64 --out bin
-```
-
-[plugin_test.go](plugin_test.go) is an integration test using real Core and a test Adapter. For releases, update `plugin.yaml` and both `changelog/<version>/en-US.md` and `zh-CN.md`, then push a matching `v*` tag. The release workflow packages five platforms using `scripts/release.sh` and publishes bilingual notes.
-
-- [Usage](docs/usage.md) · [Development](docs/development.md) · [Releasing](docs/releasing.md)
-- [Contributing](CONTRIBUTING.md) · [Coding standards](docs/coding-standards.md)
-- [Component development documentation](https://alonabot.github.io/)
-
-[MIT License](LICENSE)
+[Usage](docs/usage.md) · [Development](docs/development.md) · [Architecture](ARCHITECTURE.md) · [Standards](docs/coding-standards.md) · [Contributing](CONTRIBUTING.md)
