@@ -16,20 +16,6 @@ const (
 	mixedMode = "mix"
 )
 
-var tagAliases = map[string]string{
-	"loli": "萝莉", "roricon": "萝莉",
-	"girl": "少女", "girls": "少女",
-	"cat_ears": "猫耳", "nekomimi": "猫耳",
-	"dog_ears": "狗耳", "inumimi": "狗耳",
-	"long_hair": "长发", "short_hair": "短发",
-	"twintails": "双马尾", "twin_tails": "双马尾",
-	"pantyhose": "丝袜", "stockings": "丝袜",
-	"white_stockings": "白丝", "white_pantyhose": "白丝",
-	"black_stockings": "黑丝", "black_pantyhose": "黑丝",
-	"swimsuit": "泳装", "mizugi": "泳装",
-	"school_uniform": "校服", "seifuku": "校服",
-}
-
 type pictureRequest struct {
 	count int
 	tags  []string
@@ -71,9 +57,6 @@ func parseRequest(count int, tags []string) pictureRequest {
 		case strings.EqualFold(tag, adultMode):
 			request.adult = true
 		default:
-			if canonical, ok := tagAliases[strings.ToLower(tag)]; ok {
-				tag = canonical
-			}
 			request.tags = append(request.tags, tag)
 		}
 	}

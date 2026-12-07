@@ -351,7 +351,7 @@ func testProfileAndToolThroughCore(t *testing.T) {
 	manage(t, harness, "PUT", "/api/v1/profiles/assignments/sessions", fmt.Sprintf(`{"instance":"test","session":"plugintest:group:r18-enabled","profile":%q}`, profile.ID), nil)
 
 	requirePictures(t, harness.Text(sfw, member, "来三张 NEKOMIMI、白发瑟图"), 3, false)
-	requireCatalogRequest(t, requests, "0", "3", "猫耳", "白发")
+	requireCatalogRequest(t, requests, "0", "3", "NEKOMIMI", "白发")
 	harness.Text(sfw, member, "来二份白发色图 R18").RequireReply(t, "This conversation does not allow R18 pictures.")
 	result := harness.Text(sfw, member, `test setu {"tags":["R18"]}`)
 	if len(result.Sends) != 0 || len(result.Outcomes) != 1 || result.Outcomes[0].Err == nil {
@@ -371,7 +371,7 @@ func testProfileAndToolThroughCore(t *testing.T) {
 	}
 	result.Sends = result.Sends[:1]
 	requirePictures(t, result, 1, false)
-	requireCatalogRequest(t, requests, "1", "1", "猫耳")
+	requireCatalogRequest(t, requests, "1", "1", "cat_ears")
 }
 
 func testRevocationThroughCore(t *testing.T) {

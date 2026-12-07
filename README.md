@@ -2,7 +2,7 @@
 
 [简体中文](README.zh-CN.md)
 
-Send “来份色图” in chat for one random SFW illustration at its original size by default. “来三张猫耳瑟图” requests three pictures tagged 猫耳. “来二份猫耳、白发色图” requests two with both tags. Counts accept Arabic numerals and Chinese numerals from 一 to 十, including 两. Separate tags with spaces or commas, including ， and 、. Built-in aliases such as `cat_ears` resolve to 猫耳. These phrases replace `/setu`.
+Send “来份色图” in chat for one random SFW illustration at its original size by default. “来三张猫耳瑟图” requests three pictures tagged 猫耳. “来二份猫耳、白发色图” requests two with both tags. Counts accept Arabic numerals and Chinese numerals from 一 to 十, including 两. Separate tags with spaces or commas, including ， and 、. These phrases replace `/setu`.
 
 ## Set the per-request limit
 
