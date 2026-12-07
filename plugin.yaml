@@ -4,5 +4,5 @@ role: plugin
 source: github.com/FlanChanXwO/alonabot-plugin-setu
 version: 0.2.4
 author: FlanChanXwO
-description: Send random non-R18 illustrations from a chat phrase.
+description: Send random illustrations through chat phrases and an agent tool, with per-conversation rating.
 icon: logo.webp

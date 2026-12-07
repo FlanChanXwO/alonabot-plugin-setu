@@ -11,5 +11,26 @@
     "description": "Maximum number of illustrations per request",
     "default": 10,
     "slider": {"min": 1, "max": 10, "step": 1}
+  },
+  "content_mode": {
+    "type": "string",
+    "description": "Picture rating for this conversation",
+    "options": ["sfw", "r18", "mix"],
+    "labels": ["SFW", "R18", "Random rating per request"],
+    "default": "sfw",
+    "profile": true
+  },
+  "auto_revoke_scope": {
+    "type": "string",
+    "description": "Pictures to revoke after sending",
+    "options": ["none", "sfw", "r18", "all"],
+    "labels": ["Disabled", "SFW only", "R18 only", "All pictures"],
+    "default": "none",
+    "profile": true
+  },
+  "auto_revoke_delay": {
+    "type": "int",
+    "description": "Seconds before automatic revocation (0 disables it)",
+    "default": 30
   }
 }
