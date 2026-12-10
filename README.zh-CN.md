@@ -48,4 +48,4 @@ Linux amd64 打包：`alonabot pack . --target linux/amd64`。维护者发布步
 
 基于个人模板创建，工程维护方式沿用 RSS 插件。SDK 与 CI／发行使用 `@latest`，CLI 与实际解析的 SDK 匹配。
 
-[使用](docs/agent/usage.md) · [开发](docs/agent/development.md) · [架构](ARCHITECTURE.md) · [规范](docs/coding-standards.zh-CN.md) · [贡献](CONTRIBUTING.zh-CN.md)
+[使用](docs/agent/usage.md) · [开发](docs/agent/development.md) · [架构](ARCHITECTURE.md) · [规范](docs/agent/coding-standards.md) · [贡献](CONTRIBUTING.zh-CN.md)
