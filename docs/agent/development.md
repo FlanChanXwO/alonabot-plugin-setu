@@ -23,3 +23,7 @@ alonabot test .
 ```
 
 根入口集成测试守住公开行为与持久状态，细项测试放在忽略的 *_local_test.go；五平台构建由 CI 执行。共享 SDK 的间接依赖随 go mod tidy 维护。实际平台联调需要独立测试账号。
+
+## SDK 与质量门禁
+
+CI 与发布先执行 `go get github.com/AlonaBot/AlonaBot@latest`，后续使用同一 SDK 和对应 CLI。代码检查包括格式、注释检查、vet、lint、竞态测试、五平台构建及组件声明与离线加载。既有 Dependabot 继续维护依赖更新。

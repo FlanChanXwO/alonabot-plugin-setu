@@ -48,4 +48,4 @@ For Linux amd64, run `alonabot pack . --target linux/amd64`. See the [contributi
 
 Generated from FlanChanXwO/alonabot-plugin-template and organized like the RSS plugin. CI and release builds use the SDK pinned in `go.mod` and its matching CLI.
 
-[Usage](docs/agent/usage.md) · [Development](docs/agent/development.md) · [Architecture](ARCHITECTURE.md) · [Standards](docs/coding-standards.md) · [Contributing](CONTRIBUTING.md)
+[Usage](docs/agent/usage.md) · [Development](docs/agent/development.md) · [Architecture](ARCHITECTURE.md) · [Standards](docs/agent/coding-standards.md) · [Contributing](CONTRIBUTING.md)
