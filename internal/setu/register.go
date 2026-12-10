@@ -10,6 +10,7 @@ import (
 	"github.com/AlonaBot/AlonaBot/sdk"
 	"github.com/AlonaBot/AlonaBot/sdk/media"
 	"github.com/AlonaBot/AlonaBot/sdk/message"
+	"github.com/AlonaBot/AlonaBot/sdk/permission"
 )
 
 const (
@@ -30,10 +31,10 @@ func (settings config) useForward(adapterID string, count int) bool {
 // Register 注册插画路由，并为当前插件创建共享下载队列。
 func Register(plugin *sdk.Plugin) {
 	source := newPictureSource()
-	plugin.Regex(trigger).ID("setu").Permission(sdk.Anyone).Handle(source.handle)
+	plugin.Regex(trigger).ID("setu").Permission(permission.Anyone).Handle(source.handle)
 }
 
-func (source *pictureSource) handle(ctx *sdk.CommandContext) error {
+func (source *pictureSource) handle(ctx *sdk.RegexContext) error {
 	values := ctx.Config()
 	settings := config{forwardMode: values.String("forward_mode"), maxPictures: int(values.Int("max_pictures"))}
 	count := parseCount(ctx.Match()[1])
@@ -73,7 +74,7 @@ func parseCount(text string) int {
 	return count
 }
 
-func sendPictures(ctx *sdk.CommandContext, source *pictureSource, settings config, count int) error {
+func sendPictures(ctx *sdk.RegexContext, source *pictureSource, settings config, count int) error {
 	pictures, err := source.collect(ctx, count)
 	if err != nil {
 		return fmt.Errorf("collect pictures: %w", err)
@@ -88,11 +89,10 @@ func sendPictures(ctx *sdk.CommandContext, source *pictureSource, settings confi
 		chain = append(chain, message.Image(ref.Source()))
 	}
 	var content message.Content = chain
-	adapterID, _, _, err := message.ParseSID(ctx.Session())
-	if err != nil {
+	if _, _, _, _, err := message.ParseSID(ctx.Session()); err != nil {
 		return fmt.Errorf("resolve destination adapter: %w", err)
 	}
-	if settings.useForward(adapterID, count) {
+	if settings.useForward(ctx.Event().AdapterID, count) {
 		items := make([]message.ForwardItem, 0, count)
 		for _, segment := range chain {
 			items = append(items, message.ForwardItem{Chain: message.Chain{segment}})

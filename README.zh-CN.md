@@ -30,6 +30,6 @@ Linux amd64 打包：`alonabot pack . --target linux/amd64`。维护者发布步
 
 按聊天短语获取普通插画，校验原图后上传，支持数量限制与 OneBot 合并转发。
 
-基于个人模板创建，工程维护方式沿用 RSS 插件。SDK 与 CI／发行使用 `@latest`，CLI 与实际解析的 SDK 匹配。
+基于个人模板创建，工程维护方式沿用 RSS 插件。CI 与发行均使用 `go.mod` 锁定的 SDK 及同版本 CLI。
 
 [使用](docs/usage.zh-CN.md) · [开发](docs/development.zh-CN.md) · [架构](ARCHITECTURE.md) · [规范](docs/coding-standards.zh-CN.md) · [贡献](CONTRIBUTING.zh-CN.md)
