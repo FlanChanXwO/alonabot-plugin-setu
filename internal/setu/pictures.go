@@ -14,7 +14,7 @@ import (
 )
 
 const (
-	catalogURL       = "https://api.lolicon.app/setu/v2?size=original&r18=0&excludeAI=true&proxy=i.pximg.net"
+	catalogURL       = "https://api.lolicon.app/setu/v2?size=original&excludeAI=true&proxy=i.pximg.net"
 	imageHost        = "i.pximg.net"
 	downloadCapacity = 3
 	maxCatalogRounds = 3
@@ -48,18 +48,19 @@ func newPictureSource() *pictureSource {
 	}
 }
 
-func (source *pictureSource) collect(ctx context.Context, count int) ([]picture, error) {
+func (source *pictureSource) collect(ctx context.Context, request pictureRequest) ([]picture, error) {
+	count := request.count
 	pictures := make([]picture, 0, count)
 	var failures []error
 	for round := 0; round < maxCatalogRounds; round++ {
 		missing := count - len(pictures)
-		candidates, err := source.random(ctx, missing)
+		candidates, err := source.random(ctx, missing, request.tags, request.adult)
 		if err != nil {
 			return nil, errors.Join(append(failures, err)...)
 		}
 		// 目录按 num 返回候选；多余条目无需下载。
 		candidates = candidates[:min(missing, len(candidates))]
-		batch, err := source.downloadBatch(ctx, candidates, count > 2)
+		batch, err := source.downloadBatch(ctx, candidates, request.adult, count > 2)
 		if err != nil {
 			return nil, errors.Join(append(failures, err)...)
 		}
@@ -78,11 +79,22 @@ func (source *pictureSource) collect(ctx context.Context, count int) ([]picture,
 		len(pictures), count, maxCatalogRounds, errors.Join(append(failures, errors.New("not enough usable pictures"))...))
 }
 
-func (source *pictureSource) random(ctx context.Context, count int) (out []candidate, err error) {
-	request, err := http.NewRequestWithContext(ctx, http.MethodGet, catalogURL+"&num="+strconv.Itoa(count), nil)
+func (source *pictureSource) random(ctx context.Context, count int, tags []string, adult bool) (out []candidate, err error) {
+	request, err := http.NewRequestWithContext(ctx, http.MethodGet, catalogURL, nil)
 	if err != nil {
 		return nil, err
 	}
+	query := request.URL.Query()
+	query.Set("num", strconv.Itoa(count))
+	rating := "0"
+	if adult {
+		rating = "1"
+	}
+	query.Set("r18", rating)
+	for _, tag := range tags {
+		query.Add("tag", tag)
+	}
+	request.URL.RawQuery = query.Encode()
 	response, err := source.client.Do(request)
 	if err != nil {
 		return nil, fmt.Errorf("request picture catalog: %w", err)
@@ -109,7 +121,7 @@ type downloadResult struct {
 	err     error
 }
 
-func (source *pictureSource) downloadBatch(ctx context.Context, candidates []candidate, parallel bool) ([]downloadResult, error) {
+func (source *pictureSource) downloadBatch(ctx context.Context, candidates []candidate, adult, parallel bool) ([]downloadResult, error) {
 	ctx, cancel := context.WithCancelCause(ctx)
 	defer cancel(nil)
 	workers := 1
@@ -127,7 +139,7 @@ func (source *pictureSource) downloadBatch(ctx context.Context, candidates []can
 			if ctx.Err() != nil {
 				return
 			}
-			picture, err := source.download(ctx, candidates[index])
+			picture, err := source.download(ctx, candidates[index], adult)
 			var status *httpStatusError
 			if errors.As(err, &status) && (status.code >= 500 || status.code == http.StatusTooManyRequests) {
 				cancel(err)
@@ -149,9 +161,9 @@ func (source *pictureSource) downloadBatch(ctx context.Context, candidates []can
 	return results, context.Cause(ctx)
 }
 
-func (source *pictureSource) download(ctx context.Context, entry candidate) (out picture, err error) {
-	if entry.R18 {
-		return picture{}, errors.New("catalog returned an adult picture with r18=0")
+func (source *pictureSource) download(ctx context.Context, entry candidate, adult bool) (out picture, err error) {
+	if entry.R18 != adult {
+		return picture{}, fmt.Errorf("catalog returned picture with r18=%t for r18=%t request", entry.R18, adult)
 	}
 	link, err := url.Parse(entry.URLs.Original)
 	if err != nil {

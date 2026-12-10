@@ -1,22 +1,27 @@
 package plugin
 
 import (
+	"bytes"
 	"context"
 	"encoding/json"
 	"fmt"
-	"github.com/AlonaBot/AlonaBot/sdk"
 	"image"
 	"image/png"
+	"io"
 	"net/http"
 	"net/http/httptest"
 	"net/url"
+	"slices"
 	"strconv"
 	"sync/atomic"
 	"testing"
+	"time"
 
 	"github.com/AlonaBot/AlonaBot/plugintest"
+	"github.com/AlonaBot/AlonaBot/sdk"
 	"github.com/AlonaBot/AlonaBot/sdk/errcode"
 	"github.com/AlonaBot/AlonaBot/sdk/message"
+	"github.com/FlanChanXwO/alonabot-plugin-setu/testdata/agent"
 )
 
 type fixtureTransport struct {
@@ -52,15 +57,20 @@ func fixtureSource(t *testing.T, handler http.HandlerFunc) *sdk.Plugin {
 }
 
 type candidate struct {
+	R18  bool `json:"r18"`
 	URLs struct {
 		Original string `json:"original"`
 	} `json:"urls"`
 }
 
 func writeCatalog(w http.ResponseWriter, paths ...string) {
+	writeRatedCatalog(w, false, paths...)
+}
+
+func writeRatedCatalog(w http.ResponseWriter, adult bool, paths ...string) {
 	entries := make([]candidate, 0, len(paths))
 	for _, path := range paths {
-		var entry candidate
+		entry := candidate{R18: adult}
 		entry.URLs.Original = "https://i.pximg.net/" + path
 		entries = append(entries, entry)
 	}
@@ -142,7 +152,7 @@ func testRoutesThroughCore(t *testing.T) {
 			if result := harness.Text(chat, user, "/setu"); len(result.Sends) != 0 || len(result.Outcomes) != 0 {
 				t.Fatalf("legacy command still registered: %+v", result)
 			}
-			harness.Text(chat, user, "来11份色图").RequireReply(t, "一次可以请求 1 到 10 张色图。")
+			harness.Text(chat, user, "来11份色图").RequireReply(t, "Request between 1 and 10 pictures at a time.")
 		})
 	}
 }
@@ -214,7 +224,7 @@ func testFailuresThroughCore(t *testing.T) {
 					}
 					result.Sends = result.Sends[1:]
 				}
-				if len(result.Sends) != 1 || result.Sends[0].Err != nil || result.Sends[0].Text() != "这次没能发出色图，请稍后再试。" {
+				if len(result.Sends) != 1 || result.Sends[0].Err != nil || result.Sends[0].Text() != "The pictures could not be sent. Try again later." {
 					t.Fatalf("failure notice: %+v", result)
 				}
 				failed := false
@@ -252,7 +262,7 @@ func testConfiguredPictureLimitThroughCore(t *testing.T) {
 	harness := plugintest.New(t).Plugin(plugin).Config(plugin, `{"max_pictures":2}`).Start()
 	user := plugintest.User{ID: "alice"}
 	chat := plugintest.Private(user.ID)
-	harness.Text(chat, user, "来三份色图").RequireReply(t, "一次可以请求 1 到 2 张色图。")
+	harness.Text(chat, user, "来三份色图").RequireReply(t, "Request between 1 and 2 pictures at a time.")
 	if got := requests.Load(); got != 0 {
 		t.Fatalf("above-limit request contacted upstream %d times", got)
 	}
@@ -264,4 +274,158 @@ func TestSetu(t *testing.T) {
 	t.Run("routes", testRoutesThroughCore)
 	t.Run("failures", testFailuresThroughCore)
 	t.Run("configured limit", testConfiguredPictureLimitThroughCore)
+	t.Run("profile and tool", testProfileAndToolThroughCore)
+	t.Run("revocation", testRevocationThroughCore)
+}
+
+func manage(t *testing.T, harness *plugintest.Harness, method, path, body string, output any) {
+	t.Helper()
+	client := harness.DebugClient()
+	request, err := http.NewRequestWithContext(t.Context(), method, client.URL+path, bytes.NewBufferString(body))
+	if err != nil {
+		t.Fatal(err)
+	}
+	request.Host = client.Host
+	request.Header.Set("Authorization", "Bearer "+client.Token)
+	request.Header.Set("Content-Type", "application/json")
+	response, err := http.DefaultClient.Do(request)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer response.Body.Close()
+	if response.StatusCode != http.StatusOK {
+		raw, _ := io.ReadAll(response.Body)
+		t.Fatalf("%s %s: %s: %s", method, path, response.Status, raw)
+	}
+	if output != nil {
+		if err := json.NewDecoder(response.Body).Decode(output); err != nil {
+			t.Fatal(err)
+		}
+	}
+}
+
+func ratedSource(t *testing.T, requests chan<- url.Values) *sdk.Plugin {
+	t.Helper()
+	return fixtureSource(t, func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path != "/setu/v2" {
+			_ = png.Encode(w, image.NewRGBA(image.Rect(0, 0, 1, 1)))
+			return
+		}
+		query := r.URL.Query()
+		requests <- query
+		count, err := strconv.Atoi(query.Get("num"))
+		if err != nil || count < 1 || count > 10 {
+			http.Error(w, "invalid picture count", http.StatusBadRequest)
+			return
+		}
+		paths := make([]string, count)
+		for i := range paths {
+			paths[i] = fmt.Sprintf("image-%d", i)
+		}
+		writeRatedCatalog(w, query.Get("r18") == "1", paths...)
+	})
+}
+
+func requireCatalogRequest(t *testing.T, requests <-chan url.Values, rating, count string, tags ...string) {
+	t.Helper()
+	select {
+	case query := <-requests:
+		if query.Get("r18") != rating || query.Get("num") != count || !slices.Equal(query["tag"], tags) {
+			t.Fatalf("catalog query = %v, want rating %s, count %s, tags %v", query, rating, count, tags)
+		}
+	default:
+		t.Fatal("expected a catalog request")
+	}
+}
+
+func testProfileAndToolThroughCore(t *testing.T) {
+	requests := make(chan url.Values, 8)
+	source := ratedSource(t, requests)
+	harness := plugintest.New(t).Plugin(source).Plugin(agent.New()).Start()
+	member := plugintest.User{ID: "alice"}
+	sfw := plugintest.Private(member.ID)
+	enabled := plugintest.Group("r18-enabled")
+	var profile struct{ ID string }
+	manage(t, harness, "POST", "/api/v2/profiles", `{"name":"Setu mixed","color":"teal"}`, &profile)
+	manage(t, harness, "PATCH", "/api/v2/profiles/"+profile.ID+"/plugins/alonabot-plugin-setu", `{"overrides":{"content_mode":"mix"}}`, nil)
+	manage(t, harness, "PUT", "/api/v2/profiles/assignments/sessions", fmt.Sprintf(`{"session":"test:group:r18-enabled","profile":%q}`, profile.ID), nil)
+
+	requirePictures(t, harness.Text(sfw, member, "来三张 NEKOMIMI、白发瑟图"), 3, false)
+	requireCatalogRequest(t, requests, "0", "3", "NEKOMIMI", "白发")
+	harness.Text(sfw, member, "来二份白发色图 R18").RequireReply(t, "This conversation does not allow R18 pictures.")
+	result := harness.Text(sfw, member, `test setu {"tags":["R18"]}`)
+	if len(result.Sends) != 0 || len(result.Outcomes) != 1 || result.Outcomes[0].Err == nil {
+		t.Fatalf("SFW tool should reject explicit R18: %+v", result)
+	}
+	select {
+	case query := <-requests:
+		t.Fatalf("SFW rejection contacted the catalog: %v", query)
+	default:
+	}
+	requirePictures(t, harness.Text(enabled, member, "来二份白发色图 R18"), 2, false)
+	requireCatalogRequest(t, requests, "1", "2", "白发")
+	result = harness.Text(enabled, member, `test setu {"tags":["cat_ears","r18"]}`)
+	if len(result.Sends) != 2 || result.Sends[0].To != "test:group:r18-enabled" ||
+		result.Sends[1].Text() != `{"status":"sent","accepted_messages":1}` {
+		t.Fatalf("tool did not send to current session with a receipt: %+v", result)
+	}
+	result.Sends = result.Sends[:1]
+	requirePictures(t, result, 1, false)
+	requireCatalogRequest(t, requests, "1", "1", "cat_ears")
+}
+
+func testRevocationThroughCore(t *testing.T) {
+	requests := make(chan url.Values, 4)
+	source := ratedSource(t, requests)
+	clock := plugintest.NewClock(time.Now())
+	harness := plugintest.New(t).Plugin(source).Config(source, `{"content_mode":"sfw","auto_revoke_scope":"r18","auto_revoke_delay":30}`).
+		AllowedInstances(source, "test").
+		Capabilities("message.send", "message.image", "message.album", "message.delete", "media.read").WithClock(clock).
+		Operations(plugintest.Behavior{
+			Send: func(_ context.Context, call plugintest.Call) (*message.SendResult, *errcode.Error) {
+				result := call.SendResult
+				if len(call.Chain) != 2 {
+					return result, nil
+				}
+				failure := errcode.Unavailable.New("second picture rejected")
+				result.Status = message.SendPartial
+				result.PartResults[0].SegmentIndexes = []uint32{0}
+				result.PartResults = append(result.PartResults, message.PartResult{
+					PartIndex: 1, SegmentIndexes: []uint32{1}, Status: message.PartRejected, Error: failure,
+				})
+				return result, failure
+			},
+		}).Start()
+	member := plugintest.User{ID: "alice"}
+	sfw := plugintest.Private(member.ID)
+	requirePictures(t, harness.Text(sfw, member, "来份色图"), 1, false)
+	requireCatalogRequest(t, requests, "0", "1")
+	var profile struct{ ID string }
+	manage(t, harness, "POST", "/api/v2/profiles", `{"name":"Setu adult","color":"teal"}`, &profile)
+	manage(t, harness, "PATCH", "/api/v2/profiles/"+profile.ID+"/plugins/alonabot-plugin-setu", `{"overrides":{"content_mode":"r18"}}`, nil)
+	manage(t, harness, "PUT", "/api/v2/profiles/assignments/sessions", fmt.Sprintf(`{"session":"test:group:adult","profile":%q}`, profile.ID), nil)
+	result := harness.Text(plugintest.Group("adult"), member, "来两份色图")
+	requireCatalogRequest(t, requests, "1", "2")
+	if len(result.Sends) != 2 || result.Sends[0].Result == nil || result.Sends[0].Result.Status != message.SendPartial {
+		t.Fatalf("expected a partial send and a failure notice: %+v", result)
+	}
+	receipt := result.Sends[0].Result
+
+	// 先推进到两个请求都已到期，再按平台回执核对实际撤回目标。
+	before := len(harness.Calls())
+	clock.Advance(time.Minute)
+	ctx, cancel := context.WithTimeout(t.Context(), 5*time.Second)
+	defer cancel()
+	calls, err := harness.WaitCalls(ctx, before+1)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(calls) != before+1 {
+		t.Fatalf("expected one revocation, received %+v", calls[before:])
+	}
+	last := calls[before]
+	if last.Operation != "message.delete" || last.To != result.Sends[0].To || last.Err != nil ||
+		!slices.Equal(last.MessageIDs, receipt.PlatformMessageIDs) {
+		t.Fatalf("unexpected revocation: %+v", last)
+	}
 }
