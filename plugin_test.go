@@ -139,11 +139,11 @@ func testRoutesThroughCore(t *testing.T) {
 				_ = png.Encode(w, image.NewRGBA(image.Rect(0, 0, 1, 1)))
 			})
 			plugin := source
-			options := []plugintest.Option{plugintest.Plugin(plugin), plugintest.Adapter(test.platform)}
+			builder := plugintest.New(t).Plugin(plugin).Adapter(test.platform)
 			if test.mode != "" {
-				options = append(options, plugintest.Config(plugin, fmt.Sprintf(`{"forward_mode":%q}`, test.mode)))
+				builder.Config(plugin, fmt.Sprintf(`{"forward_mode":%q}`, test.mode))
 			}
-			harness := plugintest.Start(t, options...)
+			harness := builder.Start()
 			user := plugintest.User{ID: "alice"}
 			chat := plugintest.Private(user.ID)
 			for index, input := range test.inputs {
@@ -203,7 +203,7 @@ func testFailuresThroughCore(t *testing.T) {
 				}
 			})
 			var failedSends atomic.Int32
-			harness := plugintest.Start(t, plugintest.Plugin(source), plugintest.Operations(plugintest.Behavior{
+			harness := plugintest.New(t).Plugin(source).Operations(plugintest.Behavior{
 				Send: func(_ context.Context, call plugintest.Call) (*message.SendResult, *errcode.Error) {
 					if test.scenario == "send fails" && call.Chain.Text() == "" {
 						failedSends.Add(1)
@@ -211,7 +211,7 @@ func testFailuresThroughCore(t *testing.T) {
 					}
 					return call.SendResult, nil
 				},
-			}))
+			}).Start()
 			user := plugintest.User{ID: "alice"}
 			chat := plugintest.Private(user.ID)
 			if test.success {
@@ -259,7 +259,7 @@ func testConfiguredPictureLimitThroughCore(t *testing.T) {
 		_ = png.Encode(w, image.NewRGBA(image.Rect(0, 0, 1, 1)))
 	})
 	plugin := source
-	harness := plugintest.Start(t, plugintest.Plugin(plugin), plugintest.Config(plugin, `{"max_pictures":2}`))
+	harness := plugintest.New(t).Plugin(plugin).Config(plugin, `{"max_pictures":2}`).Start()
 	user := plugintest.User{ID: "alice"}
 	chat := plugintest.Private(user.ID)
 	harness.Text(chat, user, "来三份色图").RequireReply(t, "Request between 1 and 2 pictures at a time.")
@@ -341,14 +341,14 @@ func requireCatalogRequest(t *testing.T, requests <-chan url.Values, rating, cou
 func testProfileAndToolThroughCore(t *testing.T) {
 	requests := make(chan url.Values, 8)
 	source := ratedSource(t, requests)
-	harness := plugintest.Start(t, plugintest.Plugin(source), plugintest.Plugin(agent.New()))
+	harness := plugintest.New(t).Plugin(source).Plugin(agent.New()).Start()
 	member := plugintest.User{ID: "alice"}
 	sfw := plugintest.Private(member.ID)
 	enabled := plugintest.Group("r18-enabled")
 	var profile struct{ ID string }
-	manage(t, harness, "POST", "/api/v1/profiles", `{"name":"Setu mixed","color":"teal"}`, &profile)
-	manage(t, harness, "PATCH", "/api/v1/profiles/"+profile.ID+"/plugins/alonabot-plugin-setu", `{"overrides":{"content_mode":"mix"}}`, nil)
-	manage(t, harness, "PUT", "/api/v1/profiles/assignments/sessions", fmt.Sprintf(`{"instance":"test","session":"plugintest:group:r18-enabled","profile":%q}`, profile.ID), nil)
+	manage(t, harness, "POST", "/api/v2/profiles", `{"name":"Setu mixed","color":"teal"}`, &profile)
+	manage(t, harness, "PATCH", "/api/v2/profiles/"+profile.ID+"/plugins/alonabot-plugin-setu", `{"overrides":{"content_mode":"mix"}}`, nil)
+	manage(t, harness, "PUT", "/api/v2/profiles/assignments/sessions", fmt.Sprintf(`{"session":"test:group:r18-enabled","profile":%q}`, profile.ID), nil)
 
 	requirePictures(t, harness.Text(sfw, member, "来三张 NEKOMIMI、白发瑟图"), 3, false)
 	requireCatalogRequest(t, requests, "0", "3", "NEKOMIMI", "白发")
@@ -365,7 +365,7 @@ func testProfileAndToolThroughCore(t *testing.T) {
 	requirePictures(t, harness.Text(enabled, member, "来二份白发色图 R18"), 2, false)
 	requireCatalogRequest(t, requests, "1", "2", "白发")
 	result = harness.Text(enabled, member, `test setu {"tags":["cat_ears","r18"]}`)
-	if len(result.Sends) != 2 || result.Sends[0].To != "plugintest:group:r18-enabled" ||
+	if len(result.Sends) != 2 || result.Sends[0].To != "test:group:r18-enabled" ||
 		result.Sends[1].Text() != `{"status":"sent","accepted_messages":1}` {
 		t.Fatalf("tool did not send to current session with a receipt: %+v", result)
 	}
@@ -378,13 +378,10 @@ func testRevocationThroughCore(t *testing.T) {
 	requests := make(chan url.Values, 4)
 	source := ratedSource(t, requests)
 	clock := plugintest.NewClock(time.Now())
-	harness := plugintest.Start(t,
-		plugintest.Plugin(source),
-		plugintest.Config(source, `{"content_mode":"sfw","auto_revoke_scope":"r18","auto_revoke_delay":30}`),
-		plugintest.AllowedInstances(source, "test"),
-		plugintest.Capabilities("message.send", "message.image", "message.album", "message.delete", "media.read"),
-		plugintest.WithClock(clock),
-		plugintest.Operations(plugintest.Behavior{
+	harness := plugintest.New(t).Plugin(source).Config(source, `{"content_mode":"sfw","auto_revoke_scope":"r18","auto_revoke_delay":30}`).
+		AllowedInstances(source, "test").
+		Capabilities("message.send", "message.image", "message.album", "message.delete", "media.read").WithClock(clock).
+		Operations(plugintest.Behavior{
 			Send: func(_ context.Context, call plugintest.Call) (*message.SendResult, *errcode.Error) {
 				result := call.SendResult
 				if len(call.Chain) != 2 {
@@ -398,16 +395,15 @@ func testRevocationThroughCore(t *testing.T) {
 				})
 				return result, failure
 			},
-		}),
-	)
+		}).Start()
 	member := plugintest.User{ID: "alice"}
 	sfw := plugintest.Private(member.ID)
 	requirePictures(t, harness.Text(sfw, member, "来份色图"), 1, false)
 	requireCatalogRequest(t, requests, "0", "1")
 	var profile struct{ ID string }
-	manage(t, harness, "POST", "/api/v1/profiles", `{"name":"Setu adult","color":"teal"}`, &profile)
-	manage(t, harness, "PATCH", "/api/v1/profiles/"+profile.ID+"/plugins/alonabot-plugin-setu", `{"overrides":{"content_mode":"r18"}}`, nil)
-	manage(t, harness, "PUT", "/api/v1/profiles/assignments/sessions", fmt.Sprintf(`{"instance":"test","session":"plugintest:group:adult","profile":%q}`, profile.ID), nil)
+	manage(t, harness, "POST", "/api/v2/profiles", `{"name":"Setu adult","color":"teal"}`, &profile)
+	manage(t, harness, "PATCH", "/api/v2/profiles/"+profile.ID+"/plugins/alonabot-plugin-setu", `{"overrides":{"content_mode":"r18"}}`, nil)
+	manage(t, harness, "PUT", "/api/v2/profiles/assignments/sessions", fmt.Sprintf(`{"session":"test:group:adult","profile":%q}`, profile.ID), nil)
 	result := harness.Text(plugintest.Group("adult"), member, "来两份色图")
 	requireCatalogRequest(t, requests, "1", "2")
 	if len(result.Sends) != 2 || result.Sends[0].Result == nil || result.Sends[0].Result.Status != message.SendPartial {

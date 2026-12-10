@@ -12,8 +12,8 @@ import (
 	"github.com/AlonaBot/AlonaBot/sdk/errcode"
 	"github.com/AlonaBot/AlonaBot/sdk/media"
 	"github.com/AlonaBot/AlonaBot/sdk/message"
-	"github.com/AlonaBot/AlonaBot/sdk/service"
-	"github.com/AlonaBot/AlonaBot/sdk/task"
+	"github.com/AlonaBot/AlonaBot/sdk/permission"
+	"github.com/AlonaBot/AlonaBot/sdk/send"
 	"github.com/AlonaBot/AlonaBot/sdk/tool"
 )
 
@@ -21,8 +21,6 @@ const (
 	trigger         = `^/?来[\s\p{Zs}]*(-?[0-9]+|[零〇一二两三四五六七八九十]+)?[\s\p{Zs}]*[份个张点](.*?)(?:福利|色|瑟|涩|塞)图(?:[\s\p{Zs}]+((?i:r18)))?$`
 	officialAgentID = "alonabot-agent-official"
 )
-
-var pictureTool = service.JSON[pictureToolInput, pictureToolResult]("/get_setu_image")
 
 type pictureToolInput struct {
 	Count *int     `json:"count,omitempty" jsonschema:"Number of pictures; defaults to one."`
@@ -38,23 +36,24 @@ type pictureConversation interface {
 	context.Context
 	Config() config.Values
 	T(string, ...any) string
+	Adapter() (*sdk.AdapterClient, error)
 	Session() string
-	Send(message.Content, ...sdk.SendOption) (*message.SendResult, error)
+	Send(message.Content, ...send.Options) (*message.SendResult, error)
 }
 
 // Register 注册短语、图片工具和撤回任务，并为插件实例创建共享下载队列。
 func Register(plugin *sdk.Plugin) {
 	source := newPictureSource()
-	plugin.Regex(trigger).ID("setu").Permission(sdk.Anyone).Handle(source.handlePhrase)
-	service.Serve(plugin, pictureTool).
-		Access(service.AccessAllowlist, officialAgentID).
-		Tool("Fetch and send random illustrations to the current conversation.", tool.DefaultAllow).
+	plugin.Regex(trigger).ID("setu").Permission(permission.Anyone).Handle(source.handlePhrase)
+	plugin.Tool("get_setu_image").
+		Access(tool.AccessAllowlist, officialAgentID).
+		Description("Fetch and send random illustrations to the current conversation.").DefaultPolicy(tool.DefaultAllow).
 		Effect(tool.Write).
 		Handle(source.handleTool)
-	task.On(plugin, revokePictures).Handle(revokeSentPictures)
+	plugin.OnTask(revokePictures).Handle(revokeSentPictures)
 }
 
-func (source *pictureSource) handlePhrase(ctx *sdk.CommandContext) error {
+func (source *pictureSource) handlePhrase(ctx *sdk.RegexContext) error {
 	count, tags, rating := ctx.Match()[1], ctx.Match()[2], ctx.Match()[3]
 	request := parseRequest(parseCount(count), append(splitTags(tags), rating))
 	result, err := source.deliver(ctx, request)
@@ -74,7 +73,7 @@ func (source *pictureSource) handlePhrase(ctx *sdk.CommandContext) error {
 	}
 }
 
-func (source *pictureSource) handleTool(ctx *sdk.ServiceContext, input pictureToolInput) (pictureToolResult, error) {
+func (source *pictureSource) handleTool(ctx *sdk.ToolContext, input pictureToolInput) (pictureToolResult, error) {
 	if ctx.Session() == "" {
 		return pictureToolResult{Status: "failed"}, errcode.FailedPrecondition.New("picture tool requires a current conversation")
 	}
@@ -113,7 +112,7 @@ func (source *pictureSource) deliver(ctx pictureConversation, request pictureReq
 	if err != nil {
 		return nil, err
 	}
-	adapterID, _, _, err := message.ParseSID(ctx.Session())
+	adapter, err := ctx.Adapter()
 	if err != nil {
 		return nil, fmt.Errorf("resolve destination adapter: %w", err)
 	}
@@ -132,7 +131,7 @@ func (source *pictureSource) deliver(ctx pictureConversation, request pictureReq
 		chain = append(chain, message.Image(ref.Source()))
 	}
 	mode := values.String("forward_mode")
-	if adapterID == "onebot11" && (mode == "always" || mode == "multi" && request.count > 1) {
+	if adapter.AdapterID() == "onebot11" && (mode == "always" || mode == "multi" && request.count > 1) {
 		items := make([]message.ForwardItem, 0, request.count)
 		for _, segment := range chain {
 			items = append(items, message.ForwardItem{Chain: message.Chain{segment}})

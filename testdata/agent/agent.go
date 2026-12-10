@@ -18,13 +18,13 @@ func New() *sdk.Plugin {
 	return p
 }
 
-func invokeSetu(ctx *sdk.CommandContext) error {
+func invokeSetu(ctx *sdk.RegexContext) error {
 	tools, err := tool.List(ctx)
 	if err != nil {
 		return err
 	}
 	for _, entry := range tools {
-		if entry.Name == name && entry.Policy == "allow" {
+		if entry.Name == name && entry.Policy == tool.PolicyAllow {
 			result, err := tool.Invoke(ctx, name, json.RawMessage(ctx.Match()[1]))
 			if err != nil {
 				return err
