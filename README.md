@@ -1,42 +1,51 @@
-English · [简体中文](README.zh-CN.md)
+# AlonaBot Setu Plugin
 
-# Setu for AlonaBot
+[简体中文](README.zh-CN.md)
 
-<p align="center">
-  <a href="https://github.com/FlanChanXwO/alonabot-plugin-setu/actions/workflows/ci.yml"><img src="https://github.com/FlanChanXwO/alonabot-plugin-setu/actions/workflows/ci.yml/badge.svg?branch=main" alt="Quality gate"></a>
-  <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-blue?style=flat-square" alt="MIT"></a>
-  <a href="go.mod"><img src="https://img.shields.io/badge/Go-1.27.3-00ADD8?style=flat-square&amp;logo=go&amp;logoColor=white" alt="Go 1.27.3"></a>
-  <a href="#install"><img src="https://img.shields.io/badge/AlonaBot-v0.6.0-22B8CF?style=flat-square" alt="AlonaBot Core v0.6.0"></a>
-  <a href="https://hits.sh/github.com/FlanChanXwO/alonabot-plugin-setu/"><img src="https://hits.sh/github.com/FlanChanXwO/alonabot-plugin-setu.svg?style=flat-square&amp;label=Views&amp;color=22B8CF" alt="Views"></a>
-</p>
+Send “来份色图” in chat for one random SFW illustration at its original size by default. “来三张猫耳瑟图” requests three pictures tagged 猫耳. “来二份猫耳、白发色图” requests two with both tags. Counts accept Arabic numerals and Chinese numerals from 一 to 十, including 两. Separate tags with spaces or commas, including ， and 、. These phrases replace `/setu`.
 
-Send `来份色图` in chat to get a random illustration at its original size. The catalog query excludes R18 and AI-generated works; replies contain images, not external links.
+## Set the per-request limit
 
-## Install
+`max_pictures` defaults to `10` and accepts integers from 1 to 10. Set it to `3`, for example, to allow “来三份色图”. “来四份色图” reports the limit without contacting the image source. This setting applies to every adapter and delivery mode.
 
-Build for the Core host with the **AlonaBot v0.6.0** CLI. For Linux amd64:
+## Choose how OneBot 11 sends pictures
 
-```sh
-alonabot pack . --target linux/amd64
-```
+Set `forward_mode` in the AlonaBot plugin configuration:
 
-On the Core host, run `alonabot install --archive <archive>` or import the generated archive in WebUI.
-
-## Usage
-
-| Send in chat | Result |
+| Value | OneBot 11 delivery |
 | --- | --- |
-| `来份色图` | One original image. |
-| `来3份色图` or `来三份色图` | Three images. Both `二` and `两` mean two. |
-| `来11份色图` | A Chinese limit notice, without contacting the image source. |
+| `off` (default) | One image chain |
+| `multi` | Direct for one image; merged forward for several |
+| `always` | Merged forward even for one image |
 
-Send the phrase as the whole message, without a slash prefix. `/setu` is not a command.
+Other adapters always receive one image chain. The plugin validates originals before sending and requests only the missing images, for up to two replacement rounds. An upstream 5xx ends the request immediately. If delivery fails, the plugin replies once in the current language.
 
-## Configuration
+## Choose a conversation rating
 
-| Setting | Default | Values and effect |
-| --- | --- | --- |
-| `max_pictures` | `10` | Integer 1–10; applies to all adapters. |
-| `forward_mode` | `off` | On OneBot 11, `off` sends one image chain; `multi` forwards only batches of two or more; `always` forwards even a single image. Other adapters always receive one image chain. |
+Set `content_mode` in the plugin configuration or override it in the AlonaBot conversation Profile.
 
-[Configuration schema](plugin_config_schema.json) · [Architecture](ARCHITECTURE.md) · [Development and offline checks (Chinese)](docs/agent/development.md) · [Contributing](CONTRIBUTING.md)
+| Value | Rating for each request |
+| --- | --- |
+| `sfw` (default) | SFW images. An explicit R18 request is rejected before contacting the source. |
+| `r18` | R18 images. |
+| `mix` | An equal chance of SFW or R18 per request. The entire batch and its replacements use the selected rating. |
+
+Append `r18` as in “来二份白发色图 r18” to select R18 for this request in a conversation that allows it. The marker is case-insensitive. The official Agent's `alonabot-plugin-setu/get_setu_image` tool sends directly to the current conversation by default. It accepts optional `count` (default 1) and `tags` (for example `["白发", "r18"]`) and uses the same conversation rating and count limit. Administrators can require confirmation or disable it in Core tool policy.
+
+## Revoke sent pictures automatically
+
+Choose `none` (default), `sfw`, `r18`, or `all` for `auto_revoke_scope`. A conversation Profile can override it. `auto_revoke_delay` defaults to 30 seconds, and `0` disables revocation. The scope applies to the actual rating sent.
+
+The adapter must support deletion and return message IDs. Grant the plugin permission to use the relevant adapter instance. Core restores revocation tasks that are still pending after a restart and skips tasks that became due while Core was offline.
+
+## Test and package locally
+
+Use the SDK and matching CLI specified by `go.mod`. Run `alonabot run .` and enter “来份色图” in the console. This accesses the live image source; see the [development guide](docs/agent/development.md) for offline checks.
+
+For Linux amd64, run `alonabot pack . --target linux/amd64`. See the [contribution guide](CONTRIBUTING.md#packaging-and-release) for the release workflow.
+
+## Development
+
+Generated from FlanChanXwO/alonabot-plugin-template and organized like the RSS plugin. SDK updates use `@latest` in CI and release builds; build the CLI from the resolved SDK.
+
+[Usage](docs/agent/usage.md) · [Development](docs/agent/development.md) · [Architecture](ARCHITECTURE.md) · [Standards](docs/coding-standards.md) · [Contributing](CONTRIBUTING.md)

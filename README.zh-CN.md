@@ -1,42 +1,51 @@
-[English](README.md) · 简体中文
+# AlonaBot 色图插件
 
-# AlonaBot Setu 插件
+[English](README.md)
 
-<p align="center">
-  <a href="https://github.com/FlanChanXwO/alonabot-plugin-setu/actions/workflows/ci.yml"><img src="https://github.com/FlanChanXwO/alonabot-plugin-setu/actions/workflows/ci.yml/badge.svg?branch=main" alt="Quality gate"></a>
-  <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-blue?style=flat-square" alt="MIT"></a>
-  <a href="go.mod"><img src="https://img.shields.io/badge/Go-1.27.3-00ADD8?style=flat-square&amp;logo=go&amp;logoColor=white" alt="Go 1.27.3"></a>
-  <a href="#安装"><img src="https://img.shields.io/badge/AlonaBot-v0.6.0-22B8CF?style=flat-square" alt="AlonaBot Core v0.6.0"></a>
-  <a href="https://hits.sh/github.com/FlanChanXwO/alonabot-plugin-setu/"><img src="https://hits.sh/github.com/FlanChanXwO/alonabot-plugin-setu.svg?style=flat-square&amp;label=Views&amp;color=22B8CF" alt="Views"></a>
-</p>
+在聊天里发「来份色图」，默认回复一张随机的普通原图。「来三张猫耳瑟图」按数量和标签取图，也可以发送「来二份猫耳、白发色图」。数量支持阿拉伯数字和「一」到「十」，包括「两」。标签用空白、逗号或顿号分隔。由 `/setu` 升级时，请改用短语。
 
-发送 `来份色图` 即可获取随机插画原图。图源查询排除 R18 和 AI 作品，插件发送图片而非外链。
+## 设置单次发送上限
 
-## 安装
+`max_pictures` 默认是 `10`，可设为 1–10 的整数。例如设为 `3` 后，「来三份色图」照常发图；「来四份色图」会提示上限，且不请求图源。这个设置适用于所有适配器和发送方式。
 
-用与 **AlonaBot Core v0.6.0** 匹配的 CLI 为 Core 主机打包。以 Linux amd64 为例：
+## 配置 OneBot 11 的发送形式
 
-```sh
-alonabot pack . --target linux/amd64
-```
+在 AlonaBot 的插件配置中修改 `forward_mode`：
 
-在 Core 主机执行 `alonabot install --archive <归档路径>`，或在 WebUI 导入生成的归档。
-
-## 用法
-
-| 发送到聊天的文本 | 效果 |
+| 值 | OneBot 11 的发送方式 |
 | --- | --- |
-| `来份色图` | 一张原图。 |
-| `来3份色图` 或 `来三份色图` | 三张原图；两张可以写「二」或「两」。 |
-| `来11份色图` | 提示可请求的范围，不访问图源。 |
+| `off`（默认） | 一条图片消息链 |
+| `multi` | 单图直发，多图合并转发 |
+| `always` | 单图、多图都合并转发 |
 
-整条消息必须匹配，不需要 `/` 前缀；`/setu` 不会触发。
+其他适配器始终收到一条图片消息链。插件验证原图后才发送，失效图片只补缺额，最多补两轮。上游返回 5xx 时直接结束；无法发图时按当前语言回复一条提示。
 
-## 配置
+## 选择会话分级
 
-| 配置项 | 默认值 | 取值与效果 |
-| --- | --- | --- |
-| `max_pictures` | `10` | 整数 1～10，约束所有适配器的单次请求张数。 |
-| `forward_mode` | `off` | OneBot 11：`off` 用一条图片消息链；`multi` 仅多图合并转发；`always` 单图也合并转发。其他适配器始终发送一条图片消息链。 |
+在插件配置中设置 `content_mode`，也可在 AlonaBot 的会话 Profile 中覆盖该字段。
 
-[配置字段](plugin_config_schema.json) · [架构](ARCHITECTURE.md) · [开发与离线验证](docs/agent/development.md) · [贡献指南](CONTRIBUTING.zh-CN.md)
+| 值 | 每次请求的分级 |
+| --- | --- |
+| `sfw`（默认） | 普通图片。显式要求 R18 时直接提示。 |
+| `r18` | R18 图片。 |
+| `mix` | 每次等概率选普通或 R18，同批图片与补图沿用同一分级。 |
+
+「来二份白发色图 r18」在允许 R18 的会话中为本次请求选择 R18，后缀忽略大小写。官方 Agent 的 `alonabot-plugin-setu/get_setu_image` 工具默认可直接发图到当前会话。它接受可选的 `count`（默认 1）和 `tags`（例如 `["白发", "r18"]`），沿用同一会话分级与数量限制。管理员可在 Core 工具策略中要求确认或关闭工具。
+
+## 设置自动撤回
+
+`auto_revoke_scope` 可选 `none`（默认）、`sfw`、`r18` 或 `all`，支持会话 Profile 覆盖。`auto_revoke_delay` 默认 30 秒，设为 `0` 可关闭。范围按本次实际发送的图片分级匹配。
+
+开启后，Adapter 必须支持撤回并返回消息 ID，管理员还需向插件授予对应 Adapter 实例许可。Core 重启后恢复仍未到期的撤回任务，跳过停机期间已到期的任务。
+
+## 本地验证与打包
+
+使用与本仓 `go.mod` 匹配的 SDK 与 CLI，运行 `alonabot run .` 后在控制台输入「来份色图」。该命令访问真实图源；离线验证见[开发指南](docs/agent/development.md)。
+
+Linux amd64 打包：`alonabot pack . --target linux/amd64`。维护者发布步骤见[贡献指南](CONTRIBUTING.zh-CN.md#打包与发布)。
+
+## 工程与开发
+
+基于个人模板创建，工程维护方式沿用 RSS 插件。SDK 与 CI／发行使用 `@latest`，CLI 与实际解析的 SDK 匹配。
+
+[使用](docs/agent/usage.md) · [开发](docs/agent/development.md) · [架构](ARCHITECTURE.md) · [规范](docs/coding-standards.zh-CN.md) · [贡献](CONTRIBUTING.zh-CN.md)

@@ -1,0 +1,7 @@
+{
+  "messages": {
+    "setu.invalid_count": "Request between 1 and {max} pictures at a time.",
+    "setu.r18_not_allowed": "This conversation does not allow R18 pictures.",
+    "setu.send_failed": "The pictures could not be sent. Try again later."
+  }
+}

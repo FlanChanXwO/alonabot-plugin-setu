@@ -1,10 +1,11 @@
 # Setu 架构 / Architecture
 
-`cmd/alonabot-plugin-setu` → `plugin.New` → `handler.Register` → `request.Handler` → `pictures.Source`
+本页维护入口、依赖与状态所有者；调整职责或持久化语义时同步更新。This page owns entry points, dependency direction and state ownership.
 
-- **注册 / Routing**：每次构建插件只注册一个公开的聊天正则（ID：`setu`），不注册斜杠命令。Each plugin instance registers one public full-message regex, not a slash command.
-- **请求处理 / Delivery**：`internal/handler/request` 解析数量、读取当前配置，通过 SDK 上传原图，并在普通消息链和 OneBot 11 合并转发之间选择。The request handler validates the count, uploads managed images, and selects direct or forwarded delivery.
-- **图源 / Image source**：`internal/pictures` 持有实例独享的 HTTP 客户端与容量为 3 的下载队列，校验分级、地址和内容，按缺额补图；成功时保持候选顺序。The source owns an instance-local HTTP client and three download slots. It filters the catalog, validates original images, and fills missing slots without changing the order of successful candidates.
+进程入口 → 根包 New → internal/pictures 的 Register → 业务函数。依赖只向 SDK、标准库和既有依赖流动。The executable calls the public New constructor, which creates an independent plugin and delegates registration to the internal package.
 
-插件不维护数据库。集成测试通过公开入口运行真实 Core 和媒体 RPC；图源、图片和适配器均使用本地夹具，不证明真实平台投递。
-The plugin has no database. Integration tests exercise Core and its media API with local HTTP and adapter fixtures, not live delivery.
+internal/pictures 按注册、消息／命令处理和业务操作分文件；只有实际需要的包。
+
+短语与 Agent 工具共用同一取图和发送流程。插件实例持有 HTTP 客户端与共享下载队列；Core 提供会话配置快照，管理已上传媒体并持久化撤回任务。 Chat phrases and the Agent tool share image retrieval and delivery. The plugin owns its HTTP client and shared download slots. Core owns conversation configuration snapshots, uploaded media, and persisted revocation tasks.
+
+公开入口测试驱动真实 Core 与受管存储；外部服务使用本地 HTTP／Adapter 替身。编译检查依赖，审查检查职责与许可。Public-entry integration tests exercise the real Core and storage; platform fixtures are reported separately from live-platform use.
