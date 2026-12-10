@@ -129,11 +129,11 @@ func testRoutesThroughCore(t *testing.T) {
 				_ = png.Encode(w, image.NewRGBA(image.Rect(0, 0, 1, 1)))
 			})
 			plugin := source
-			options := []plugintest.Option{plugintest.Plugin(plugin), plugintest.Adapter(test.platform)}
+			builder := plugintest.New(t).Plugin(plugin).Adapter(test.platform)
 			if test.mode != "" {
-				options = append(options, plugintest.Config(plugin, fmt.Sprintf(`{"forward_mode":%q}`, test.mode)))
+				builder.Config(plugin, fmt.Sprintf(`{"forward_mode":%q}`, test.mode))
 			}
-			harness := plugintest.Start(t, options...)
+			harness := builder.Start()
 			user := plugintest.User{ID: "alice"}
 			chat := plugintest.Private(user.ID)
 			for index, input := range test.inputs {
@@ -193,7 +193,7 @@ func testFailuresThroughCore(t *testing.T) {
 				}
 			})
 			var failedSends atomic.Int32
-			harness := plugintest.Start(t, plugintest.Plugin(source), plugintest.Operations(plugintest.Behavior{
+			harness := plugintest.New(t).Plugin(source).Operations(plugintest.Behavior{
 				Send: func(_ context.Context, call plugintest.Call) (*message.SendResult, *errcode.Error) {
 					if test.scenario == "send fails" && call.Chain.Text() == "" {
 						failedSends.Add(1)
@@ -201,7 +201,7 @@ func testFailuresThroughCore(t *testing.T) {
 					}
 					return call.SendResult, nil
 				},
-			}))
+			}).Start()
 			user := plugintest.User{ID: "alice"}
 			chat := plugintest.Private(user.ID)
 			if test.success {
@@ -249,7 +249,7 @@ func testConfiguredPictureLimitThroughCore(t *testing.T) {
 		_ = png.Encode(w, image.NewRGBA(image.Rect(0, 0, 1, 1)))
 	})
 	plugin := source
-	harness := plugintest.Start(t, plugintest.Plugin(plugin), plugintest.Config(plugin, `{"max_pictures":2}`))
+	harness := plugintest.New(t).Plugin(plugin).Config(plugin, `{"max_pictures":2}`).Start()
 	user := plugintest.User{ID: "alice"}
 	chat := plugintest.Private(user.ID)
 	harness.Text(chat, user, "来三份色图").RequireReply(t, "一次可以请求 1 到 2 张色图。")
