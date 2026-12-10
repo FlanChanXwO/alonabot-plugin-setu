@@ -2,17 +2,19 @@
 
 # AlonaBot Setu 插件
 
-在聊天中用中文短语随机取普通插画原图。插件向目录请求非 R18、排除 AI 的原图，校验后将图片上传给 Core，不会直接发送外链。
+<a href="https://hits.sh/github.com/FlanChanXwO/alonabot-plugin-setu/"><img src="https://hits.sh/github.com/FlanChanXwO/alonabot-plugin-setu.svg?style=flat-square&amp;label=Views&amp;color=22B8CF" alt="Views"></a>
+
+发送 `来份色图` 即可获取随机插画原图。图源查询排除 R18 和 AI 作品，插件发送图片而非外链。
 
 ## 安装
 
-使用与 **AlonaBot Core v0.6.0** 匹配的 CLI，先为 Core 所在主机打包。例如，目标为 Linux amd64 时运行：
+用与 **AlonaBot Core v0.6.0** 匹配的 CLI 为 Core 主机打包。以 Linux amd64 为例：
 
 ```sh
 alonabot pack . --target linux/amd64
 ```
 
-在 Core 主机上将生成的归档路径传给 `alonabot install --archive <归档路径>`，或通过 WebUI 导入。其他系统或架构请换成对应目标；旧发行包不一定使用 v0.6.0 SDK。
+在 Core 主机执行 `alonabot install --archive <归档路径>`，或在 WebUI 导入生成的归档。
 
 ## 用法
 
@@ -22,7 +24,7 @@ alonabot pack . --target linux/amd64
 | `来3份色图` 或 `来三份色图` | 三张原图；两张可以写「二」或「两」。 |
 | `来11份色图` | 提示可请求的范围，不访问图源。 |
 
-整条消息需匹配短语。没有斜杠前缀、命令别名或标签语法；`/setu` 不会触发插件。
+整条消息必须匹配，不需要 `/` 前缀；`/setu` 不会触发。
 
 ## 配置
 
@@ -31,6 +33,4 @@ alonabot pack . --target linux/amd64
 | `max_pictures` | `10` | 整数 1～10，约束所有适配器的单次请求张数。 |
 | `forward_mode` | `off` | OneBot 11：`off` 用一条图片消息链；`multi` 仅多图合并转发；`always` 单图也合并转发。其他适配器始终发送一条图片消息链。 |
 
-原图失效只补缺额，最多补两轮。目录请求出错或原图服务返回 HTTP 429、5xx 时终止本次请求。投递失败时回复一次中文提示，请求已取消则不再提示。
-
-[开发与离线验证](docs/development.zh-CN.md) · [架构](ARCHITECTURE.md) · [贡献指南](CONTRIBUTING.zh-CN.md)
+[配置字段](plugin_config_schema.json) · [架构](ARCHITECTURE.md) · [开发与离线验证](docs/development.zh-CN.md) · [贡献指南](CONTRIBUTING.zh-CN.md)
