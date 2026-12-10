@@ -3,12 +3,14 @@ package plugin
 
 import (
 	"github.com/AlonaBot/AlonaBot/sdk"
-	"github.com/FlanChanXwO/alonabot-plugin-setu/internal/setu"
+	"github.com/FlanChanXwO/alonabot-plugin-setu/internal/handler"
 )
 
-// New 创建独立插件并登记其处理函数与状态。
+// New 创建独立插件并注册取图短语。
+//
+// 返回：已登记取图路由、可交给 SDK 运行的插件。
 func New() *sdk.Plugin {
 	p := sdk.NewPlugin()
-	setu.Register(p)
+	handler.Register(p)
 	return p
 }

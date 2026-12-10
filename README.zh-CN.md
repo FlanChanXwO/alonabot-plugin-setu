@@ -1,35 +1,36 @@
-# AlonaBot 色图插件
+[English](README.md) · 简体中文
 
-[English](README.md)
+# AlonaBot Setu 插件
 
-在聊天里发「来份色图」，插件会回复一张随机的非 R18 原图。用「来1份色图」「来二份色图」或「来三份色图」指定数量，支持 1–10 张，也可以用「两」。由 `/setu` 升级时，请改用上述短语。
+在聊天中用中文短语随机取普通插画原图。插件向目录请求非 R18、排除 AI 的原图，校验后将图片上传给 Core，不会直接发送外链。
 
-## 设置单次发送上限
+## 安装
 
-`max_pictures` 默认是 `10`，可设为 1–10 的整数。例如设为 `3` 后，「来三份色图」照常发图；「来四份色图」会提示上限，且不请求图源。这个设置适用于所有适配器和发送方式。
+使用与 **AlonaBot Core v0.6.0** 匹配的 CLI，先为 Core 所在主机打包。例如，目标为 Linux amd64 时运行：
 
-## 配置 OneBot 11 的发送形式
+```sh
+alonabot pack . --target linux/amd64
+```
 
-在 AlonaBot 的插件配置中修改 `forward_mode`：
+在 Core 主机上将生成的归档路径传给 `alonabot install --archive <归档路径>`，或通过 WebUI 导入。其他系统或架构请换成对应目标；旧发行包不一定使用 v0.6.0 SDK。
 
-| 值 | OneBot 11 的发送方式 |
+## 用法
+
+| 发送到聊天的文本 | 效果 |
 | --- | --- |
-| `off`（默认） | 一条图片消息链 |
-| `multi` | 单图直发，多图合并转发 |
-| `always` | 单图、多图都合并转发 |
+| `来份色图` | 一张原图。 |
+| `来3份色图` 或 `来三份色图` | 三张原图；两张可以写「二」或「两」。 |
+| `来11份色图` | 提示可请求的范围，不访问图源。 |
 
-其他适配器始终收到一条图片消息链。插件验证原图后才发送，失效图片只补缺额，最多补两轮。上游返回 5xx 时直接结束；无法发图时回复一条中文提示。
+整条消息需匹配短语。没有斜杠前缀、命令别名或标签语法；`/setu` 不会触发插件。
 
-## 本地验证与打包
+## 配置
 
-使用与本仓 `go.mod` 匹配的 SDK 与 CLI，运行 `alonabot run .` 后在控制台输入「来份色图」。该命令访问真实图源；离线验证见[开发指南](docs/development.md)。
+| 配置项 | 默认值 | 取值与效果 |
+| --- | --- | --- |
+| `max_pictures` | `10` | 整数 1～10，约束所有适配器的单次请求张数。 |
+| `forward_mode` | `off` | OneBot 11：`off` 用一条图片消息链；`multi` 仅多图合并转发；`always` 单图也合并转发。其他适配器始终发送一条图片消息链。 |
 
-Linux amd64 打包：`alonabot pack . --target linux/amd64`。维护者发布步骤见[贡献指南](CONTRIBUTING.zh-CN.md#打包与发布)。
+原图失效只补缺额，最多补两轮。目录请求出错或原图服务返回 HTTP 429、5xx 时终止本次请求。投递失败时回复一次中文提示，请求已取消则不再提示。
 
-## 工程与开发
-
-按聊天短语获取普通插画，校验原图后上传，支持数量限制与 OneBot 合并转发。
-
-基于个人模板创建，工程维护方式沿用 RSS 插件。CI 与发行均使用 `go.mod` 锁定的 SDK 及同版本 CLI。
-
-[使用](docs/usage.zh-CN.md) · [开发](docs/development.zh-CN.md) · [架构](ARCHITECTURE.md) · [规范](docs/coding-standards.zh-CN.md) · [贡献](CONTRIBUTING.zh-CN.md)
+[开发与离线验证](docs/development.zh-CN.md) · [架构](ARCHITECTURE.md) · [贡献指南](CONTRIBUTING.zh-CN.md)

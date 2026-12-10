@@ -1,33 +1,36 @@
-# AlonaBot Setu Plugin
+[English](README.md) · [简体中文](README.zh-CN.md)
 
-[简体中文](README.zh-CN.md)
+# Setu for AlonaBot
 
-Send “来份色图” in chat for one random non-R18 illustration at its original size. Use “来1份色图”, “来二份色图”, or “来三份色图” for a specific count, from 1 to 10. The Chinese form “两” also means two. These phrases replace `/setu`.
+Ask for a random non-R18 illustration by typing a Chinese phrase in chat. The plugin requests original-size images, excludes AI works in its catalog query, and uploads validated image bytes to Core rather than posting an external link.
 
-## Set the per-request limit
+## Install
 
-`max_pictures` defaults to `10` and accepts integers from 1 to 10. Set it to `3`, for example, to allow “来三份色图”. “来四份色图” reports the limit without contacting the image source. This setting applies to every adapter and delivery mode.
+For AlonaBot Core **v0.6.0**, package this checkout with its matching CLI and install the archive built for the Core host. For example, for Linux amd64:
 
-## Choose how OneBot 11 sends pictures
+```sh
+alonabot pack . --target linux/amd64
+```
 
-Set `forward_mode` in the AlonaBot plugin configuration:
+Pass the resulting archive path to `alonabot install --archive <archive>` on the Core host (or import the archive in WebUI). Build for the host’s actual OS/architecture. Installing a prior release may install a different SDK version.
 
-| Value | OneBot 11 delivery |
+## Usage
+
+| Send in chat | Result |
 | --- | --- |
-| `off` (default) | One image chain |
-| `multi` | Direct for one image; merged forward for several |
-| `always` | Merged forward even for one image |
+| `来份色图` | One original image. |
+| `来3份色图` or `来三份色图` | Three images. Both `二` and `两` mean two. |
+| `来11份色图` | A Chinese limit notice, without contacting the image source. |
 
-Other adapters always receive one image chain. The plugin validates originals before sending and requests only the missing images, for up to two replacement rounds. An upstream 5xx ends the request immediately. If delivery fails, the plugin replies once in Chinese.
+The entire message must match. No slash prefix, aliases, or tagging syntax are registered; `/setu` does not trigger the plugin.
 
-## Test and package locally
+## Configuration
 
-Use the SDK and matching CLI specified by `go.mod`. Run `alonabot run .` and enter “来份色图” in the console. This accesses the live image source; see the [development guide](docs/development.md) for offline checks.
+| Setting | Default | Values and effect |
+| --- | --- | --- |
+| `max_pictures` | `10` | Integer 1–10; applies to all adapters. |
+| `forward_mode` | `off` | On OneBot 11, `off` sends one image chain; `multi` forwards only batches of two or more; `always` forwards even a single image. Other adapters always receive one image chain. |
 
-For Linux amd64, run `alonabot pack . --target linux/amd64`. See the [contribution guide](CONTRIBUTING.md#packaging-and-release) for the release workflow.
+The plugin requests only missing images, for at most two replacement rounds. A catalog error, or an image server returning HTTP 429 or 5xx, ends the request. Failed delivery triggers one Chinese notice unless the request was canceled.
 
-## Development
-
-Generated from FlanChanXwO/alonabot-plugin-template and organized like the RSS plugin. CI and release builds use the SDK pinned in `go.mod` and its matching CLI.
-
-[Usage](docs/usage.md) · [Development](docs/development.md) · [Architecture](ARCHITECTURE.md) · [Standards](docs/coding-standards.md) · [Contributing](CONTRIBUTING.md)
+[Development and offline checks](docs/development.md) · [Architecture](ARCHITECTURE.md) · [Contributing](CONTRIBUTING.md)

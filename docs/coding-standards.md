@@ -92,7 +92,7 @@ Core state (internal/core/state) uses GORM rather than business SQL strings or s
 ## Program output uses English
 
 - Logs/errors/CLI/panics/test failures/protocol safe_message use English. Error strings start lowercase without periods; %w context states the operation, e.g. open SQLite: %w.
-- End-user UI/bot text uses i18n dictionaries with English source and Simplified Chinese translations.
+- Keep chat replies in their existing Simplified Chinese wording; Setu does not use runtime translation dictionaries. Keep its two READMEs in sync.
 - Code comments and internal maintenance instructions use Simplified Chinese. User and developer guides provide English and Simplified Chinese content; short pages may carry both languages together.
 
 ## Name meaningful values
