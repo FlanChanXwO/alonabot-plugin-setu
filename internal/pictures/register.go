@@ -1,5 +1,5 @@
-// Package setu 读取按会话分级的插画并通过 SDK 媒体接口发送。
-package setu
+// Package pictures 读取按会话分级的插画并通过 SDK 媒体接口发送。
+package pictures
 
 import (
 	"bytes"
@@ -53,6 +53,7 @@ func Register(plugin *sdk.Plugin) {
 	plugin.OnTask(revokePictures).Handle(revokeSentPictures)
 }
 
+// handlePhrase 解析取图短语，按会话策略发送图片，并保留业务失败及通知错误。
 func (source *pictureSource) handlePhrase(ctx *sdk.RegexContext) error {
 	count, tags, rating := ctx.Match()[1], ctx.Match()[2], ctx.Match()[3]
 	request := parseRequest(parseCount(count), append(splitTags(tags), rating))
@@ -73,6 +74,7 @@ func (source *pictureSource) handlePhrase(ctx *sdk.RegexContext) error {
 	}
 }
 
+// handleTool 校验工具调用的会话目标，返回发送状态、确认数量和原始错误。
 func (source *pictureSource) handleTool(ctx *sdk.ToolContext, input pictureToolInput) (pictureToolResult, error) {
 	if ctx.Session() == "" {
 		return pictureToolResult{Status: "failed"}, errcode.FailedPrecondition.New("picture tool requires a current conversation")
@@ -101,6 +103,7 @@ func (source *pictureSource) handleTool(ctx *sdk.ToolContext, input pictureToolI
 	return result, err
 }
 
+// deliver 按当前会话解析数量和分级，上传整批图片，发送后为确认回执登记撤回。
 func (source *pictureSource) deliver(ctx pictureConversation, request pictureRequest) (*message.SendResult, error) {
 	// 1. 在访问图源前按当前会话配置解析数量、内容分级和撤回范围。
 	values := ctx.Config()

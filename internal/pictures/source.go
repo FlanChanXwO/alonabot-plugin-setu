@@ -1,4 +1,4 @@
-package setu
+package pictures
 
 import (
 	"context"
@@ -38,6 +38,7 @@ type pictureSource struct {
 	slots chan struct{}
 }
 
+// newPictureSource 创建拒绝重定向的图源客户端和实例共享的下载额度。
 func newPictureSource() *pictureSource {
 	return &pictureSource{
 		client: &http.Client{
@@ -48,6 +49,7 @@ func newPictureSource() *pictureSource {
 	}
 }
 
+// collect 按原候选次序收集指定数量的图片，沿用已有补取规则并保留失败原因。
 func (source *pictureSource) collect(ctx context.Context, request pictureRequest) ([]picture, error) {
 	count := request.count
 	pictures := make([]picture, 0, count)
@@ -79,6 +81,7 @@ func (source *pictureSource) collect(ctx context.Context, request pictureRequest
 		len(pictures), count, maxCatalogRounds, errors.Join(append(failures, errors.New("not enough usable pictures"))...))
 }
 
+// random 按数量、原始标签和实际分级查询固定图源，保留响应与解码错误。
 func (source *pictureSource) random(ctx context.Context, count int, tags []string, adult bool) (out []candidate, err error) {
 	request, err := http.NewRequestWithContext(ctx, http.MethodGet, catalogURL, nil)
 	if err != nil {
@@ -121,6 +124,7 @@ type downloadResult struct {
 	err     error
 }
 
+// downloadBatch 按候选次序收集下载结果，上游限流或服务失败时取消同批下载。
 func (source *pictureSource) downloadBatch(ctx context.Context, candidates []candidate, adult, parallel bool) ([]downloadResult, error) {
 	ctx, cancel := context.WithCancelCause(ctx)
 	defer cancel(nil)
@@ -161,6 +165,7 @@ func (source *pictureSource) downloadBatch(ctx context.Context, candidates []can
 	return results, context.Cause(ctx)
 }
 
+// download 校验图源分级、HTTPS 主机和内容类型，将原图读取为字节。
 func (source *pictureSource) download(ctx context.Context, entry candidate, adult bool) (out picture, err error) {
 	if entry.R18 != adult {
 		return picture{}, fmt.Errorf("catalog returned picture with r18=%t for r18=%t request", entry.R18, adult)
@@ -209,9 +214,13 @@ type httpStatusError struct {
 	err  error
 }
 
+// Error 返回上游 HTTP 状态错误的完整说明。
 func (err *httpStatusError) Error() string { return err.err.Error() }
+
+// Unwrap 返回上游响应及读取错误组成的原始错误链。
 func (err *httpStatusError) Unwrap() error { return err.err }
 
+// responseError 读取上游失败响应，保留状态码、响应正文及读取错误。
 func responseError(operation string, response *http.Response) error {
 	status := &httpStatusError{code: response.StatusCode}
 	body, err := io.ReadAll(response.Body)

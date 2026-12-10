@@ -40,7 +40,7 @@ The adapter must support deletion and return message IDs. Grant the plugin permi
 
 ## Test and package locally
 
-Use the SDK and matching CLI specified by `go.mod`. Run `alonabot run .` and enter “来份色图” in the console. This accesses the live image source; see the [development guide](docs/development.md) for offline checks.
+Use the SDK and matching CLI specified by `go.mod`. Run `alonabot run .` and enter “来份色图” in the console. This accesses the live image source; see the [development guide](docs/agent/development.md) for offline checks.
 
 For Linux amd64, run `alonabot pack . --target linux/amd64`. See the [contribution guide](CONTRIBUTING.md#packaging-and-release) for the release workflow.
 
@@ -48,4 +48,4 @@ For Linux amd64, run `alonabot pack . --target linux/amd64`. See the [contributi
 
 Generated from FlanChanXwO/alonabot-plugin-template and organized like the RSS plugin. CI and release builds use the SDK pinned in `go.mod` and its matching CLI.
 
-[Usage](docs/usage.md) · [Development](docs/development.md) · [Architecture](ARCHITECTURE.md) · [Standards](docs/coding-standards.md) · [Contributing](CONTRIBUTING.md)
+[Usage](docs/agent/usage.md) · [Development](docs/agent/development.md) · [Architecture](ARCHITECTURE.md) · [Standards](docs/coding-standards.md) · [Contributing](CONTRIBUTING.md)

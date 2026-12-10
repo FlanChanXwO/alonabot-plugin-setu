@@ -18,6 +18,7 @@ func New() *sdk.Plugin {
 	return p
 }
 
+// invokeSetu 检查 Setu 工具对调用者可见且默认允许，再调用并回复结果。
 func invokeSetu(ctx *sdk.RegexContext) error {
 	tools, err := tool.List(ctx)
 	if err != nil {

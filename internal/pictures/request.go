@@ -1,4 +1,4 @@
-package setu
+package pictures
 
 import (
 	"fmt"
@@ -27,6 +27,7 @@ type requestError struct {
 	max int
 }
 
+// Error 返回数量或分级校验失败的英文原因。
 func (err *requestError) Error() string {
 	if err.max > 0 {
 		return fmt.Sprintf("picture count must be between 1 and %d", err.max)
@@ -34,6 +35,7 @@ func (err *requestError) Error() string {
 	return "this conversation does not allow R18 pictures"
 }
 
+// localized 按会话语言生成对应的数量或分级提示。
 func (err *requestError) localized(ctx pictureConversation) string {
 	if err.max > 0 {
 		return ctx.T(err.key, "max", err.max)
@@ -41,12 +43,14 @@ func (err *requestError) localized(ctx pictureConversation) string {
 	return ctx.T(err.key)
 }
 
+// splitTags 按空白和中英文分隔符拆分原始标签。
 func splitTags(text string) []string {
 	return strings.FieldsFunc(text, func(char rune) bool {
 		return unicode.IsSpace(char) || char == ',' || char == '，' || char == '、'
 	})
 }
 
+// parseRequest 保留标签原文，将独立的 r18 标签解释为分级请求。
 func parseRequest(count int, tags []string) pictureRequest {
 	request := pictureRequest{count: count}
 	for _, raw := range tags {
@@ -63,6 +67,7 @@ func parseRequest(count int, tags []string) pictureRequest {
 	return request
 }
 
+// resolve 按会话 Profile 校验数量和分级，返回本次实际请求。
 func (request pictureRequest) resolve(values config.Values) (pictureRequest, error) {
 	maxPictures := int(values.Int("max_pictures"))
 	if request.count < 1 || request.count > maxPictures {
@@ -81,6 +86,7 @@ func (request pictureRequest) resolve(values config.Values) (pictureRequest, err
 	return request, nil
 }
 
+// parseCount 解析短语中的数量，省略时为 1，无法解析时为 0。
 func parseCount(text string) int {
 	switch text {
 	case "":

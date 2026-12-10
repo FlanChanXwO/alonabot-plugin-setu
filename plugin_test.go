@@ -29,6 +29,7 @@ type fixtureTransport struct {
 	base   http.RoundTripper
 }
 
+// RoundTrip 将已知平台或图源请求重定向到本地夹具，其余沿用原传输。
 func (f fixtureTransport) RoundTrip(request *http.Request) (*http.Response, error) {
 	if request.URL.Host != "api.github.com" && request.URL.Host != "api.lolicon.app" && request.URL.Host != "i.pximg.net" {
 		return f.base.RoundTrip(request)
@@ -37,6 +38,8 @@ func (f fixtureTransport) RoundTrip(request *http.Request) (*http.Response, erro
 	local.URL.Scheme, local.URL.Host = f.origin.Scheme, f.origin.Host
 	return f.base.RoundTrip(local)
 }
+
+// redirectFixture 在测试期间替换 HTTP 传输，并在清理时恢复。
 func redirectFixture(t *testing.T, server *httptest.Server) {
 	t.Helper()
 	origin, err := url.Parse(server.URL)
@@ -48,6 +51,7 @@ func redirectFixture(t *testing.T, server *httptest.Server) {
 	t.Cleanup(func() { http.DefaultTransport = previous })
 }
 
+// fixtureSource 建立本地图源后通过公开 New 创建插件。
 func fixtureSource(t *testing.T, handler http.HandlerFunc) *sdk.Plugin {
 	t.Helper()
 	server := httptest.NewServer(handler)
@@ -63,10 +67,12 @@ type candidate struct {
 	} `json:"urls"`
 }
 
+// writeCatalog 输出普通图片目录响应，沿用传入路径的次序。
 func writeCatalog(w http.ResponseWriter, paths ...string) {
 	writeRatedCatalog(w, false, paths...)
 }
 
+// writeRatedCatalog 输出指定分级和图片路径的目录响应。
 func writeRatedCatalog(w http.ResponseWriter, adult bool, paths ...string) {
 	entries := make([]candidate, 0, len(paths))
 	for _, path := range paths {
@@ -77,6 +83,7 @@ func writeRatedCatalog(w http.ResponseWriter, adult bool, paths ...string) {
 	_ = json.NewEncoder(w).Encode(map[string]any{"data": entries})
 }
 
+// requirePictures 核对发送图片数量、受管引用和合并转发形态。
 func requirePictures(t *testing.T, result plugintest.Result, count int, forwarded bool) {
 	t.Helper()
 	if len(result.Sends) != 1 {
@@ -109,6 +116,7 @@ func requirePictures(t *testing.T, result plugintest.Result, count int, forwarde
 	}
 }
 
+// testRoutesThroughCore 通过真实 Core 验证取图短语、数量及不同平台发送方式。
 func testRoutesThroughCore(t *testing.T) {
 	for _, test := range []struct {
 		mode, platform string
@@ -157,6 +165,7 @@ func testRoutesThroughCore(t *testing.T) {
 	}
 }
 
+// testFailuresThroughCore 验证图源补取、失败提示和原始错误保留。
 func testFailuresThroughCore(t *testing.T) {
 	for _, test := range []struct {
 		scenario string
@@ -245,6 +254,7 @@ func testFailuresThroughCore(t *testing.T) {
 	}
 }
 
+// testConfiguredPictureLimitThroughCore 验证超限请求在访问图源前拒绝，等于上限时正常发送。
 func testConfiguredPictureLimitThroughCore(t *testing.T) {
 	var requests atomic.Int32
 	source := fixtureSource(t, func(w http.ResponseWriter, r *http.Request) {
@@ -278,6 +288,7 @@ func TestSetu(t *testing.T) {
 	t.Run("revocation", testRevocationThroughCore)
 }
 
+// manage 向测试 Core 的管理入口发送请求，核对状态并读取结果。
 func manage(t *testing.T, harness *plugintest.Harness, method, path, body string, output any) {
 	t.Helper()
 	client := harness.DebugClient()
@@ -292,7 +303,11 @@ func manage(t *testing.T, harness *plugintest.Harness, method, path, body string
 	if err != nil {
 		t.Fatal(err)
 	}
-	defer response.Body.Close()
+	defer func() {
+		if err := response.Body.Close(); err != nil {
+			t.Errorf("close management response: %v", err)
+		}
+	}()
 	if response.StatusCode != http.StatusOK {
 		raw, _ := io.ReadAll(response.Body)
 		t.Fatalf("%s %s: %s: %s", method, path, response.Status, raw)
@@ -304,6 +319,7 @@ func manage(t *testing.T, harness *plugintest.Harness, method, path, body string
 	}
 }
 
+// ratedSource 建立按实际请求分级返回图片的本地图源，并记录请求参数。
 func ratedSource(t *testing.T, requests chan<- url.Values) *sdk.Plugin {
 	t.Helper()
 	return fixtureSource(t, func(w http.ResponseWriter, r *http.Request) {
@@ -326,6 +342,7 @@ func ratedSource(t *testing.T, requests chan<- url.Values) *sdk.Plugin {
 	})
 }
 
+// requireCatalogRequest 核对图源收到的数量、分级与原始标签。
 func requireCatalogRequest(t *testing.T, requests <-chan url.Values, rating, count string, tags ...string) {
 	t.Helper()
 	select {
@@ -338,6 +355,7 @@ func requireCatalogRequest(t *testing.T, requests <-chan url.Values, rating, cou
 	}
 }
 
+// testProfileAndToolThroughCore 验证会话 Profile、聊天短语和 Agent 工具共用数量与分级策略。
 func testProfileAndToolThroughCore(t *testing.T) {
 	requests := make(chan url.Values, 8)
 	source := ratedSource(t, requests)
@@ -374,6 +392,7 @@ func testProfileAndToolThroughCore(t *testing.T) {
 	requireCatalogRequest(t, requests, "1", "1", "cat_ears")
 }
 
+// testRevocationThroughCore 验证按实际分级登记撤回任务，部分发送只撤回已确认的消息。
 func testRevocationThroughCore(t *testing.T) {
 	requests := make(chan url.Values, 4)
 	source := ratedSource(t, requests)
