@@ -39,4 +39,4 @@ Send the phrase as the whole message, without a slash prefix. `/setu` is not a c
 | `max_pictures` | `10` | Integer 1–10; applies to all adapters. |
 | `forward_mode` | `off` | On OneBot 11, `off` sends one image chain; `multi` forwards only batches of two or more; `always` forwards even a single image. Other adapters always receive one image chain. |
 
-[Configuration schema](plugin_config_schema.json) · [Architecture](ARCHITECTURE.md) · [Development and offline checks](docs/development.md) · [Contributing](CONTRIBUTING.md)
+[Configuration schema](plugin_config_schema.json) · [Architecture](ARCHITECTURE.md) · [Development and offline checks (Chinese)](docs/agent/development.md) · [Contributing](CONTRIBUTING.md)

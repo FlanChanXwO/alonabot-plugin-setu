@@ -1,12 +1,12 @@
 # Setu 插件编码规范
 
-[English](coding-standards.md) · [开发指南](development.zh-CN.md)
+[开发指南](development.md)
 
 使用 `go.mod` 指定的 Go 版本和 `gofmt`。通用 Go 写法参照 [Google Go Style Guide](https://google.github.io/styleguide/go/)；框架规则见 [AlonaBot 维护规范](https://github.com/AlonaBot/AlonaBot/blob/main/docs/agent/standards/README.md)。
 
 ## 目录与职责
 
-- 根目录用 `plugin.go` 组装插件，`cmd/<组件名>/main.go` 提供可执行入口；组件声明、配置 Schema 和双语 README 留在根目录。`docs/` 放使用、开发和发布说明。
+- 根目录用 `plugin.go` 组装插件，`cmd/<组件名>/main.go` 提供可执行入口；组件声明、配置 Schema 和双语 README 留在根目录。`docs/agent/` 放中文使用、开发和发布说明；不另维护英文副本。
 - 有明确职责才建 `internal/<职责>`；主文件通常与包同名。少量固定聊天入口直接在 `internal/handler/root.go` 登记，只有实际路由表才叫 `routes.go`。一文件插件不用为了统一形式拆包。
 - HTTP、RPC、Agent 工具与聊天入口按用途区分，只建实际使用的入口。共享行为放到所属业务包，不靠转发函数或兜底包凑层次。
 - 已使用的运行时资源与本地化按现有打包路径组织，不新增空目录，也不为固定语种的插件强加 i18n。

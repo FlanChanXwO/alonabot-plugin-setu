@@ -39,4 +39,4 @@ alonabot pack . --target linux/amd64
 | `max_pictures` | `10` | 整数 1～10，约束所有适配器的单次请求张数。 |
 | `forward_mode` | `off` | OneBot 11：`off` 用一条图片消息链；`multi` 仅多图合并转发；`always` 单图也合并转发。其他适配器始终发送一条图片消息链。 |
 
-[配置字段](plugin_config_schema.json) · [架构](ARCHITECTURE.md) · [开发与离线验证](docs/development.zh-CN.md) · [贡献指南](CONTRIBUTING.zh-CN.md)
+[配置字段](plugin_config_schema.json) · [架构](ARCHITECTURE.md) · [开发与离线验证](docs/agent/development.md) · [贡献指南](CONTRIBUTING.zh-CN.md)
