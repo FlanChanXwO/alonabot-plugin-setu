@@ -34,4 +34,4 @@ CI 与发布先执行 `go get github.com/AlonaBot/AlonaBot@latest`，后续使�
 
 视觉验收将原版 Jinja2 与 Go 模板填入相同用户名、日期、星级、文案和配图，使用同一 h2i Chromium、字体、视口与透明背景，逐张检查完整图片。模板修改后检查五套主题的换行、裁切和装饰位置。
 
-图源与渲染替身只证明 Core 集成路径；实际卡片渲染和真实平台发送分别记录。来源和字体许可见 [第三方声明](../../THIRD_PARTY.md)。
+运势集成验证留在本地 `fortune_local_test.go`。图源与渲染替身覆盖 Core 集成路径；实际卡片渲染和真实平台发送分别记录。来源和字体许可见 [README 许可证](../../README.zh-CN.md#许可证)。

@@ -93,3 +93,5 @@ Linux amd64 打包：`alonabot pack . --target linux/amd64`。维护者发布步
 ## 许可证
 
 本插件采用 [AGPL-3.0](LICENSE)，第三方资源保留各自的许可证与版权声明。
+
+五套运势主题、文案和资源移植自 FlanChanXwO 的 [astrbot_plugin_setu](https://github.com/AstrBot-Elementary-School/astrbot_plugin_setu/tree/bb602c6/src/template)（提交 `bb602c6`，AGPL-3.0）。Noto Sans SC 的 [OFL 原文](internal/fortune/templates/res/fonts/OFL-NotoSansSC.txt)随资源保留；发行前需核实其他字体的独立授权。

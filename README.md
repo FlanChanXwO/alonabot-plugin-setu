@@ -93,3 +93,5 @@ Generated from FlanChanXwO/alonabot-plugin-template and organized like the RSS p
 ## License
 
 This plugin is licensed under [AGPL-3.0](LICENSE). Third-party resources retain their respective licenses and copyright notices.
+
+The five fortune themes, text, and assets come from FlanChanXwO's [astrbot_plugin_setu](https://github.com/AstrBot-Elementary-School/astrbot_plugin_setu/tree/bb602c6/src/template), commit `bb602c6`, licensed under AGPL-3.0. The [Noto Sans SC OFL notice](internal/fortune/templates/res/fonts/OFL-NotoSansSC.txt) is included; verify separate licensing for the other fonts before distribution.
