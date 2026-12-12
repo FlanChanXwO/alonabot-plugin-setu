@@ -23,4 +23,4 @@
 
 附上插件版本、Core 版本、系统和复现步骤，日志及配置先脱敏。AlonaBot 的安全问题请通过[私密安全报告](https://github.com/AlonaBot/AlonaBot/security/advisories/new)提交。
 
-目录、命名与测试以插件编码规范为准，仓库专用约定写在规范文末。维护者流程见[发布指南](docs/agent/releasing.md)。贡献采用 [MIT License](LICENSE)，按要求保留第三方版权声明。
+目录、命名与测试以插件编码规范为准，仓库专用约定写在规范文末。维护者流程见[发布指南](docs/agent/releasing.md)。贡献采用 [AGPL-3.0](LICENSE)，按要求保留第三方版权声明。
