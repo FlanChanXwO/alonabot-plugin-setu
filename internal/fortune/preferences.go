@@ -22,6 +22,9 @@ func (service *service) changePreference(ctx fortuneContext, field, value string
 	}
 	switch field {
 	case "theme":
+		if err = service.loadRenderer(ctx); err != nil {
+			return pref, err
+		}
 		pref.Theme, err = service.renderer.Resolve(value)
 	case "tags":
 		pref.Tags = illustration.SplitTags(value)

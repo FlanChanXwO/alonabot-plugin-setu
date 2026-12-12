@@ -82,7 +82,7 @@
 
 使用与本仓 `go.mod` 匹配的 SDK 与 CLI，运行 `alonabot run .` 后在控制台输入「来份色图」。该命令访问真实图源；离线验证见[开发指南](docs/agent/development.md)。
 
-Linux amd64 打包：`alonabot pack . --target linux/amd64`。维护者发布步骤见[贡献指南](CONTRIBUTING.zh-CN.md#打包与发布)。
+Linux amd64 打包：`alonabot pack . --tags setu_external_assets --target linux/amd64`。主题和字体随包放在 `assets/`，由 SDK 定位，h2i 加载。普通 `go build` 保留内嵌资源，并由 SDK 释放到受管目录。维护者发布步骤见[发布指南](docs/agent/releasing.md)。
 
 ## 工程与开发
 
@@ -94,4 +94,4 @@ Linux amd64 打包：`alonabot pack . --target linux/amd64`。维护者发布步
 
 本插件采用 [AGPL-3.0](LICENSE)，第三方资源保留各自的许可证与版权声明。
 
-五套运势主题、文案和资源移植自 FlanChanXwO 的 [astrbot_plugin_setu](https://github.com/AstrBot-Elementary-School/astrbot_plugin_setu/tree/bb602c6/src/template)（提交 `bb602c6`，AGPL-3.0）。Noto Sans SC 的 [OFL 原文](internal/fortune/templates/res/fonts/OFL-NotoSansSC.txt)随资源保留；发行前需核实其他字体的独立授权。
+五套运势主题、文案和资源移植自 FlanChanXwO 的 [astrbot_plugin_setu](https://github.com/AstrBot-Elementary-School/astrbot_plugin_setu/tree/bb602c6/src/template)（提交 `bb602c6`，AGPL-3.0）。Noto Sans SC 的 [OFL 原文](assets/res/fonts/OFL-NotoSansSC.txt)随资源保留；发行前需核实其他字体的独立授权。

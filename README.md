@@ -82,7 +82,7 @@ The next view after a refresh draws a new result. The official Agent can call `g
 
 Use the SDK and matching CLI specified by `go.mod`. Run `alonabot run .` and enter “来份色图” in the console. This accesses the live image source; see the [development guide](docs/agent/development.md) for offline checks.
 
-For Linux amd64, run `alonabot pack . --target linux/amd64`. See the [contribution guide](CONTRIBUTING.md#packaging-and-release) for the release workflow.
+For Linux amd64, run `alonabot pack . --tags setu_external_assets --target linux/amd64`. Themes and fonts ship in `assets/`, located by the SDK and loaded by h2i. Ordinary `go build` retains embedded resources, which the SDK extracts into a managed directory. See the [release guide](docs/agent/releasing.md) for the release workflow.
 
 ## Development
 
@@ -94,4 +94,4 @@ Generated from FlanChanXwO/alonabot-plugin-template and organized like the RSS p
 
 This plugin is licensed under [AGPL-3.0](LICENSE). Third-party resources retain their respective licenses and copyright notices.
 
-The five fortune themes, text, and assets come from FlanChanXwO's [astrbot_plugin_setu](https://github.com/AstrBot-Elementary-School/astrbot_plugin_setu/tree/bb602c6/src/template), commit `bb602c6`, licensed under AGPL-3.0. The [Noto Sans SC OFL notice](internal/fortune/templates/res/fonts/OFL-NotoSansSC.txt) is included; verify separate licensing for the other fonts before distribution.
+The five fortune themes, text, and assets come from FlanChanXwO's [astrbot_plugin_setu](https://github.com/AstrBot-Elementary-School/astrbot_plugin_setu/tree/bb602c6/src/template), commit `bb602c6`, licensed under AGPL-3.0. The [Noto Sans SC OFL notice](assets/res/fonts/OFL-NotoSansSC.txt) is included; verify separate licensing for the other fonts before distribution.

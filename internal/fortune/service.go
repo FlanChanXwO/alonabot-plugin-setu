@@ -4,11 +4,14 @@ import (
 	"context"
 	"fmt"
 	"math/rand/v2"
+	"os"
+	"path/filepath"
 	"sync"
 	"time"
 	_ "time/tzdata" // 发行包在缺少系统时区资料时仍可使用配置时区。
 
 	"github.com/AlonaBot/AlonaBot/sdk"
+	"github.com/AlonaBot/AlonaBot/sdk/component"
 	"github.com/AlonaBot/AlonaBot/sdk/config"
 	"github.com/AlonaBot/AlonaBot/sdk/errcode"
 	"github.com/AlonaBot/AlonaBot/sdk/message"
@@ -62,12 +65,28 @@ type userLock struct {
 }
 
 type service struct {
-	source   imageSource
-	renderer Renderer
+	source        imageSource
+	renderer      *Renderer
+	resources     sync.Once
+	resourceError error
 	// scope 使群和全局刷新与所有用户读写互斥。
 	scope sync.RWMutex
 	users sync.Mutex
 	locks map[UserIdentity]*userLock
+}
+
+// loadRenderer 在运势首次使用时读取 SDK 受管资产，缓存同一实例的加载结果。
+func (service *service) loadRenderer(ctx context.Context) error {
+	service.resources.Do(func() {
+		packageDir := component.PackageDir(ctx)
+		if packageDir == "" {
+			service.resourceError = fmt.Errorf("fortune assets require a managed component package directory")
+			return
+		}
+		assets := os.DirFS(filepath.Join(packageDir, "assets"))
+		service.renderer, service.resourceError = NewRenderer(assets)
+	})
+	return service.resourceError
 }
 
 // lockUser 序列化同一实例用户的运势与偏好操作，并在末次释放时移除锁。
@@ -228,6 +247,9 @@ func (service *service) deliver(ctx fortuneContext, username string) (*message.S
 	}
 	if record.Adult && (values.String("content_mode") == safeRating || values.String("fortune_content_mode") == safeRating) {
 		return nil, card, "", &fortuneFailure{key: "fortune.saved_r18", cause: errcode.PermissionDenied.New("saved fortune contains R18 content that current settings no longer allow")}
+	}
+	if err = service.loadRenderer(ctx); err != nil {
+		return nil, card, "", err
 	}
 	theme, err := service.chooseTheme(values, pref, &record)
 	if err != nil {
