@@ -1,4 +1,4 @@
-# Contribute to GitHub Cards
+# Contribute to the Setu Plugin
 
 English · [简体中文](CONTRIBUTING.zh-CN.md)
 
@@ -23,4 +23,4 @@ To enable local commit message validation, run `git config --local core.hooksPat
 
 Include the plugin version, Core version, OS, and steps to reproduce. Redact logs and configuration. Use [private reporting](https://github.com/AlonaBot/AlonaBot/security/advisories/new) for AlonaBot security issues.
 
-Use the plugin standards for directory, naming and testing conventions; keep repository-specific decisions in that document. See [releasing (Chinese)](docs/agent/releasing.md) for maintainer steps. Contributions are provided under the [MIT License](LICENSE); retain third-party notices where required.
+Use the plugin standards for directory, naming and testing conventions; keep repository-specific decisions in that document. See [releasing (Chinese)](docs/agent/releasing.md) for maintainer steps. Contributions are provided under [AGPL-3.0](LICENSE); retain third-party notices where required.
