@@ -9,7 +9,7 @@
 ## 目录与职责
 
 - 根目录用 `plugin.go` 组装插件，`cmd/<组件名>/main.go` 提供可执行入口；组件声明、配置 Schema 和双语 README 留在根目录。`docs/agent/` 放中文使用、开发和发布说明；不另维护英文副本。
-- 有明确职责才建 `internal/<职责>`；主文件通常与包同名。少量固定聊天入口直接在 `internal/pictures/register.go` 登记，只有实际路由表才叫 `routes.go`。一文件插件不用为了统一形式拆包。
+- 有明确职责才建 `internal/<职责>`；主文件通常与包同名。少量固定聊天入口直接在 `internal/illustration/register.go` 登记，只有实际路由表才叫 `routes.go`。一文件插件不用为了统一形式拆包。
 - HTTP、RPC、Agent 工具与聊天入口按用途区分，只建实际使用的入口。共享行为放到所属业务包，不靠转发函数或兜底包凑层次。
 - 已使用的运行时资源与本地化按现有打包路径组织，不新增空目录，也不为固定语种的插件强加 i18n。
 
@@ -27,4 +27,6 @@
 
 ## 本插件的约定
 
-`internal/pictures/register.go` 直接注册唯一的正则入口，插画来源与下载由 `internal/pictures` 负责。聊天短语、Agent 工具和持久撤回任务共用图片业务；请求与失败提示维护中英文 i18n。
+`internal/illustration` 维护插画输入与图源；`internal/delivery` 维护媒体和回执；`internal/fortune` 维护每日运势与主题。`register.go` 只装配具名入口，短语、命令、工具和偏好按职责分文件。
+
+运势经 SDK `gormdb` 访问受管 SQLite，使用结构化条件和版本化建表迁移。图片和文案落库后才渲染；业务失败保留原因。五套主题的 HTML 结构、样式与素材随原版迁移，Go 模板继续转义用户文字。

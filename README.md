@@ -38,6 +38,46 @@ Choose `none` (default), `sfw`, `r18`, or `all` for `auto_revoke_scope`. A conve
 
 The adapter must support deletion and return message IDs. Grant the plugin permission to use the relevant adapter instance. Core restores revocation tasks that are still pending after a restart and skips tasks that became due while Core was offline.
 
+## View today's fortune
+
+Send `jrys`, `/jrys`, or `/今日运势` for a fortune card. Stars, illustration, and text within the same theme stay fixed for each conversation, user, and date, including after a component restart. `fortune_timezone` defaults to `Asia/Shanghai`.
+
+Cards use the h2i Chromium backend. Run a matching h2i service and configure its plugin-accessible address in Core's rendering settings. See [h2i](https://github.com/AlonaBot/htmlrender) for deployment.
+
+Five themes are included: Blue Archive (`arona`), Endfield (`endfield`), Persona 5 (`persona5`), Minecraft (`minecraft`), and Minimal (`minimal`). Go `html/template` files preserve the original styling, fonts, and assets.
+
+### Choose a personal theme and tags
+
+```text
+/运势偏好 查看
+/运势偏好 主题 蔚蓝档案
+/运势偏好 标签 猫耳 白发
+/运势偏好 重置主题
+/运势偏好 重置标签
+```
+
+Preferences are shared across conversations on the same adapter instance. A theme change keeps stars and the illustration. A tag change keeps stars and fetches another illustration. Resetting a preference restores the conversation setting.
+
+| Setting | Default and behavior |
+| --- | --- |
+| `fortune_enabled` | `true`; enables daily fortune in the conversation |
+| `fortune_theme` | `random`, or one of the five fixed themes |
+| `fortune_random_themes` | The first four themes; the first random choice stays fixed for that day |
+| `fortune_tags` | Empty; raw search tags for fortune illustrations |
+| `fortune_content_mode` | `sfw`, with `r18` and `mix` available in conversations allowing R18 |
+| `fortune_allow_user_refresh` | `false`; permits ordinary users to refresh their own fortune in the current conversation when enabled |
+| `fortune_auto_revoke_scope` | `none`, `sfw`, `r18`, or `all`; uses `auto_revoke_delay` |
+
+All listed settings support conversation Profile overrides; the timezone is global. Fortune illustrations have their own rating setting. Tightening it to SFW blocks a saved adult illustration until refreshed. Rendering or delivery failures preserve the daily record and report the cause.
+
+### Refresh and Agent tools
+
+- `/刷新运势`: refresh your own fortune. Administrators can mention one user to refresh that user's fortune in the current conversation.
+- `/刷新本群运势`: chat or Core administrators clear today's results in the current group.
+- `/刷新全局运势`: Core administrators clear all today's results.
+
+The next view after a refresh draws a new result. The official Agent can call `get_today_fortune` directly by default. `refresh_my_fortune`, `refresh_group_fortune`, and `refresh_all_fortune` require confirmation by default and enforce the same permissions. Full tool names start with `alonabot-plugin-setu/`.
+
 ## Test and package locally
 
 Use the SDK and matching CLI specified by `go.mod`. Run `alonabot run .` and enter “来份色图” in the console. This accesses the live image source; see the [development guide](docs/agent/development.md) for offline checks.
@@ -46,7 +86,7 @@ For Linux amd64, run `alonabot pack . --target linux/amd64`. See the [contributi
 
 ## Development
 
-Generated from FlanChanXwO/alonabot-plugin-template and organized like the RSS plugin. CI and release builds use the SDK pinned in `go.mod` and its matching CLI.
+Generated from FlanChanXwO/alonabot-plugin-template and organized like the RSS plugin. CI and release builds resolve the SDK with `@latest` and use the matching CLI.
 
 [Usage](docs/agent/usage.md) · [Development](docs/agent/development.md) · [Architecture](ARCHITECTURE.md) · [Standards](docs/agent/coding-standards.md) · [Contributing](CONTRIBUTING.md)
 

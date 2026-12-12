@@ -2,29 +2,59 @@
   "forward_mode": {
     "type": "string",
     "description": "OneBot 11 illustration delivery",
-    "options": ["off", "multi", "always"],
-    "labels": ["Image chain", "Forward multiple images", "Always forward"],
+    "options": [
+      "off",
+      "multi",
+      "always"
+    ],
+    "labels": [
+      "Image chain",
+      "Forward multiple images",
+      "Always forward"
+    ],
     "default": "off"
   },
   "max_pictures": {
     "type": "int",
     "description": "Maximum number of illustrations per request",
     "default": 10,
-    "slider": {"min": 1, "max": 10, "step": 1}
+    "slider": {
+      "min": 1,
+      "max": 10,
+      "step": 1
+    }
   },
   "content_mode": {
     "type": "string",
     "description": "Picture rating for this conversation",
-    "options": ["sfw", "r18", "mix"],
-    "labels": ["SFW", "R18", "Random rating per request"],
+    "options": [
+      "sfw",
+      "r18",
+      "mix"
+    ],
+    "labels": [
+      "SFW",
+      "R18",
+      "Random rating per request"
+    ],
     "default": "sfw",
     "profile": true
   },
   "auto_revoke_scope": {
     "type": "string",
     "description": "Pictures to revoke after sending",
-    "options": ["none", "sfw", "r18", "all"],
-    "labels": ["Disabled", "SFW only", "R18 only", "All pictures"],
+    "options": [
+      "none",
+      "sfw",
+      "r18",
+      "all"
+    ],
+    "labels": [
+      "Disabled",
+      "SFW only",
+      "R18 only",
+      "All pictures"
+    ],
     "default": "none",
     "profile": true
   },
@@ -32,5 +62,76 @@
     "type": "int",
     "description": "Seconds before automatic revocation (0 disables it)",
     "default": 30
+  },
+  "fortune_enabled": {
+    "type": "bool",
+    "description": "Enable daily fortune in this conversation",
+    "default": true,
+    "profile": true
+  },
+  "fortune_theme": {
+    "type": "string",
+    "description": "Daily fortune card theme",
+    "options": [
+      "random",
+      "arona",
+      "endfield",
+      "persona5",
+      "minecraft",
+      "minimal"
+    ],
+    "default": "random",
+    "profile": true
+  },
+  "fortune_random_themes": {
+    "type": "list",
+    "description": "Fixed themes eligible for random selection",
+    "default": [
+      "arona",
+      "endfield",
+      "persona5",
+      "minecraft"
+    ],
+    "profile": true
+  },
+  "fortune_timezone": {
+    "type": "string",
+    "description": "IANA timezone used for daily fortunes",
+    "default": "Asia/Shanghai"
+  },
+  "fortune_tags": {
+    "type": "string",
+    "description": "Search tags for fortune illustrations",
+    "default": "",
+    "profile": true
+  },
+  "fortune_content_mode": {
+    "type": "string",
+    "description": "Fortune illustration rating; R18 requires conversation permission",
+    "options": [
+      "sfw",
+      "r18",
+      "mix"
+    ],
+    "default": "sfw",
+    "profile": true
+  },
+  "fortune_allow_user_refresh": {
+    "type": "bool",
+    "description": "Allow users to refresh their own fortune",
+    "default": false,
+    "profile": true
+  },
+  "fortune_auto_revoke_scope": {
+    "type": "string",
+    "description": "Fortune cards to revoke after sending",
+    "options": [
+      "none",
+      "sfw",
+      "r18",
+      "all"
+    ],
+    "default": "none",
+    "profile": true
   }
 }

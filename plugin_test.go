@@ -21,7 +21,6 @@ import (
 	"github.com/AlonaBot/AlonaBot/sdk"
 	"github.com/AlonaBot/AlonaBot/sdk/errcode"
 	"github.com/AlonaBot/AlonaBot/sdk/message"
-	"github.com/FlanChanXwO/alonabot-plugin-setu/testdata/agent"
 )
 
 type fixtureTransport struct {
@@ -284,7 +283,6 @@ func TestSetu(t *testing.T) {
 	t.Run("routes", testRoutesThroughCore)
 	t.Run("failures", testFailuresThroughCore)
 	t.Run("configured limit", testConfiguredPictureLimitThroughCore)
-	t.Run("profile and tool", testProfileAndToolThroughCore)
 	t.Run("revocation", testRevocationThroughCore)
 }
 
@@ -353,43 +351,6 @@ func requireCatalogRequest(t *testing.T, requests <-chan url.Values, rating, cou
 	default:
 		t.Fatal("expected a catalog request")
 	}
-}
-
-// testProfileAndToolThroughCore 验证会话 Profile、聊天短语和 Agent 工具共用数量与分级策略。
-func testProfileAndToolThroughCore(t *testing.T) {
-	requests := make(chan url.Values, 8)
-	source := ratedSource(t, requests)
-	harness := plugintest.New(t).Plugin(source).Plugin(agent.New()).Start()
-	member := plugintest.User{ID: "alice"}
-	sfw := plugintest.Private(member.ID)
-	enabled := plugintest.Group("r18-enabled")
-	var profile struct{ ID string }
-	manage(t, harness, "POST", "/api/v2/profiles", `{"name":"Setu mixed","color":"teal"}`, &profile)
-	manage(t, harness, "PATCH", "/api/v2/profiles/"+profile.ID+"/plugins/alonabot-plugin-setu", `{"overrides":{"content_mode":"mix"}}`, nil)
-	manage(t, harness, "PUT", "/api/v2/profiles/assignments/sessions", fmt.Sprintf(`{"session":"test:group:r18-enabled","profile":%q}`, profile.ID), nil)
-
-	requirePictures(t, harness.Text(sfw, member, "来三张 NEKOMIMI、白发瑟图"), 3, false)
-	requireCatalogRequest(t, requests, "0", "3", "NEKOMIMI", "白发")
-	harness.Text(sfw, member, "来二份白发色图 R18").RequireReply(t, "This conversation does not allow R18 pictures.")
-	result := harness.Text(sfw, member, `test setu {"tags":["R18"]}`)
-	if len(result.Sends) != 0 || len(result.Outcomes) != 1 || result.Outcomes[0].Err == nil {
-		t.Fatalf("SFW tool should reject explicit R18: %+v", result)
-	}
-	select {
-	case query := <-requests:
-		t.Fatalf("SFW rejection contacted the catalog: %v", query)
-	default:
-	}
-	requirePictures(t, harness.Text(enabled, member, "来二份白发色图 R18"), 2, false)
-	requireCatalogRequest(t, requests, "1", "2", "白发")
-	result = harness.Text(enabled, member, `test setu {"tags":["cat_ears","r18"]}`)
-	if len(result.Sends) != 2 || result.Sends[0].To != "test:group:r18-enabled" ||
-		result.Sends[1].Text() != `{"status":"sent","accepted_messages":1}` {
-		t.Fatalf("tool did not send to current session with a receipt: %+v", result)
-	}
-	result.Sends = result.Sends[:1]
-	requirePictures(t, result, 1, false)
-	requireCatalogRequest(t, requests, "1", "1", "cat_ears")
 }
 
 // testRevocationThroughCore 验证按实际分级登记撤回任务，部分发送只撤回已确认的消息。

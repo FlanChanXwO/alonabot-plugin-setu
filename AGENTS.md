@@ -1,6 +1,6 @@
 # Setu 开发约定
 
-公开入口在根包 New；聊天路由由 internal/pictures.Register 装配，取图与校验在 internal/pictures。聊天短语和 Agent 工具共用会话 Profile 分级、数量和标签规则，校验原图后上传，保留回执并按配置登记撤回任务。
+公开入口在根包 New，组装实例共享图源、图片发送和今日运势。internal/illustration 负责短语、图片工具与取图；internal/delivery 负责媒体上传、发送回执与持久撤回；internal/fortune 负责运势命令、偏好、受管 SQLite 和 h2i 模板渲染。注册文件只连接具名处理函数，业务状态由所属包持有。
 
 按任务读取 [架构](ARCHITECTURE.md)、[编码规范](docs/agent/coding-standards.md)、[开发指南](docs/agent/development.md)、[贡献指南](CONTRIBUTING.zh-CN.md)和[文档索引](docs/agent/index.md)。共享技能由个人模板子模块提供，本仓文档定义实际路径和验证方式。
 
