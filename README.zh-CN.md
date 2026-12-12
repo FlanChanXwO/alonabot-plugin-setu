@@ -38,11 +38,51 @@
 
 开启后，Adapter 必须支持撤回并返回消息 ID，管理员还需向插件授予对应 Adapter 实例许可。Core 重启后恢复仍未到期的撤回任务，跳过停机期间已到期的任务。
 
+## 查看今日运势
+
+发送 `jrys`、`/jrys` 或 `/今日运势`，插件会回复一张运势卡片。同一会话、用户和日期的星级、配图及同主题文案保持固定，组件重启后仍可继续查看。日期按 `fortune_timezone` 计算，默认 `Asia/Shanghai`。
+
+卡片使用 h2i 的 Chromium 后端。先运行配套的 h2i 服务，在 Core 的渲染设置中配置插件可访问的地址；具体部署见 [h2i](https://github.com/AlonaBot/htmlrender)。
+
+内置五套主题：蔚蓝档案（`arona`）、终末地（`endfield`）、女神异闻录 5（`persona5`）、我的世界（`minecraft`）和简约（`minimal`）。模板使用 Go `html/template`，保留原版样式、字体与素材。
+
+### 设置个人主题和标签
+
+```text
+/运势偏好 查看
+/运势偏好 主题 蔚蓝档案
+/运势偏好 标签 猫耳 白发
+/运势偏好 重置主题
+/运势偏好 重置标签
+```
+
+个人偏好在同一适配器实例的各会话之间共享。切换主题保留星级和配图；修改标签后保留星级并重新获取配图。重置偏好后沿用会话配置。
+
+| 配置 | 默认值与作用 |
+| --- | --- |
+| `fortune_enabled` | `true`，可按会话关闭今日运势 |
+| `fortune_theme` | `random`，也可选择上述五套固定主题 |
+| `fortune_random_themes` | 随机选择前四套主题；当日首次选择后固定 |
+| `fortune_tags` | 空，指定运势配图的原始搜索标签 |
+| `fortune_content_mode` | `sfw`，也支持 `r18`、`mix`，成人配图要求会话允许 R18 |
+| `fortune_allow_user_refresh` | `false`，开启后普通用户可刷新自己在当前会话的运势 |
+| `fortune_auto_revoke_scope` | `none`，支持 `sfw`、`r18`、`all`，沿用 `auto_revoke_delay` |
+
+除时区外，上述配置都支持会话 Profile 覆盖。运势配图独立分级；收紧为 SFW 时，已保存的成人配图会要求刷新。渲染或发送失败保留当日结果，并返回具体原因。
+
+### 刷新运势和 Agent 工具
+
+- `/刷新运势`：刷新自己；管理员可在消息中 At 一位用户，刷新该用户在当前会话的运势。
+- `/刷新本群运势`：群管理员或 Core 管理员清理当前群今天的结果。
+- `/刷新全局运势`：Core 管理员清理全局今天的结果。
+
+刷新后，下次查看会重新抽取。官方 Agent 可调用默认允许的 `get_today_fortune`；`refresh_my_fortune`、`refresh_group_fortune` 和 `refresh_all_fortune` 默认要求确认，并沿用相应权限。工具完整名称以 `alonabot-plugin-setu/` 开头。
+
 ## 本地验证与打包
 
 使用与本仓 `go.mod` 匹配的 SDK 与 CLI，运行 `alonabot run .` 后在控制台输入「来份色图」。该命令访问真实图源；离线验证见[开发指南](docs/agent/development.md)。
 
-Linux amd64 打包：`alonabot pack . --target linux/amd64`。维护者发布步骤见[贡献指南](CONTRIBUTING.zh-CN.md#打包与发布)。
+Linux amd64 打包：`alonabot pack . --tags setu_external_assets --target linux/amd64`。主题和字体随包放在 `assets/`，由 SDK 定位，h2i 加载。普通 `go build` 保留内嵌资源，并由 SDK 释放到受管目录。维护者发布步骤见[发布指南](docs/agent/releasing.md)。
 
 ## 工程与开发
 
@@ -53,3 +93,5 @@ Linux amd64 打包：`alonabot pack . --target linux/amd64`。维护者发布步
 ## 许可证
 
 本插件采用 [AGPL-3.0](LICENSE)，第三方资源保留各自的许可证与版权声明。
+
+五套运势主题、文案和资源移植自 FlanChanXwO 的 [astrbot_plugin_setu](https://github.com/AstrBot-Elementary-School/astrbot_plugin_setu/tree/bb602c6/src/template)（提交 `bb602c6`，AGPL-3.0）。Noto Sans SC 的 [OFL 原文](assets/res/fonts/OFL-NotoSansSC.txt)随资源保留；发行前需核实其他字体的独立授权。

@@ -1,4 +1,4 @@
-package pictures
+package delivery
 
 import (
 	"context"
@@ -8,7 +8,6 @@ import (
 	"time"
 
 	"github.com/AlonaBot/AlonaBot/sdk"
-	"github.com/AlonaBot/AlonaBot/sdk/config"
 	"github.com/AlonaBot/AlonaBot/sdk/message"
 	"github.com/AlonaBot/AlonaBot/sdk/task"
 )
@@ -19,13 +18,11 @@ type pictureRevocation struct {
 	Refs []string `json:"refs"`
 }
 
-// revokeDelay 按本次实际分级选择撤回范围，校验并换算配置中的秒数。
-func revokeDelay(values config.Values, adult bool) (time.Duration, error) {
-	scope := values.String("auto_revoke_scope")
-	if scope != "all" && (scope != safeMode || adult) && (scope != adultMode || !adult) {
+// RevokeDelay 按本次实际分级选择撤回范围，校验并换算配置中的秒数。
+func RevokeDelay(scope string, seconds int64, adult bool) (time.Duration, error) {
+	if scope != "all" && (scope != "sfw" || adult) && (scope != "r18" || !adult) {
 		return 0, nil
 	}
-	seconds := values.Int("auto_revoke_delay")
 	if seconds < 0 || seconds > math.MaxInt64/int64(time.Second) {
 		return 0, fmt.Errorf("auto_revoke_delay is out of range: %d", seconds)
 	}

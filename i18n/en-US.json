@@ -2,6 +2,16 @@
   "messages": {
     "setu.invalid_count": "Request between 1 and {max} pictures at a time.",
     "setu.r18_not_allowed": "This conversation does not allow R18 pictures.",
-    "setu.send_failed": "The pictures could not be sent. Try again later."
+    "setu.send_failed": "The pictures could not be sent. Try again later.",
+    "fortune.context_required": "Daily fortune requires a trusted user and a current conversation.",
+    "fortune.disabled": "Daily fortune is disabled in this conversation.",
+    "fortune.saved_r18": "Your saved fortune contains R18 content. Refresh it before viewing with the current SFW settings.",
+    "fortune.admin_required": "An administrator is required to refresh this fortune.",
+    "fortune.group_required": "Refresh group fortunes from a group conversation.",
+    "fortune.core_admin_required": "A Core administrator is required to refresh all fortunes.",
+    "fortune.failed": "Daily fortune failed: {reason}",
+    "fortune.refreshed": "Cleared {count} daily fortunes. View again to draw a new result.",
+    "fortune.preference_default": "Use conversation settings",
+    "fortune.preference": "Theme: {theme}\nTags: {tags}\nThemes: arona, endfield, persona5, minecraft, minimal, random"
   }
 }

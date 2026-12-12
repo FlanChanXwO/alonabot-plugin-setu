@@ -2,6 +2,16 @@
   "messages": {
     "setu.invalid_count": "一次可以请求 1 到 {max} 张色图。",
     "setu.r18_not_allowed": "当前会话未允许 R18 色图。",
-    "setu.send_failed": "这次没能发出色图，请稍后再试。"
+    "setu.send_failed": "这次没能发出色图，请稍后再试。",
+    "fortune.context_required": "今日运势需要可信用户与当前会话。",
+    "fortune.disabled": "当前会话已关闭今日运势。",
+    "fortune.saved_r18": "已保存的运势包含 R18 配图，请刷新后再按当前普通配图设置查看。",
+    "fortune.admin_required": "刷新这项运势需要管理员权限。",
+    "fortune.group_required": "请在群聊中刷新本群运势。",
+    "fortune.core_admin_required": "刷新全局运势需要 Core 管理员权限。",
+    "fortune.failed": "今日运势失败：{reason}",
+    "fortune.refreshed": "已清理 {count} 条今日运势，下次查看时重新抽取。",
+    "fortune.preference_default": "沿用会话配置",
+    "fortune.preference": "主题：{theme}\n标签：{tags}\n可选主题：arona、endfield、persona5、minecraft、minimal、random"
   }
 }

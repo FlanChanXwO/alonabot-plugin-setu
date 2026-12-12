@@ -8,10 +8,10 @@ go vet ./...
 go test ./...
 alonabot check .
 alonabot test .
-alonabot pack . --target linux/amd64 --out bin
+alonabot pack . --tags setu_external_assets --target linux/amd64 --out bin
 ```
 
-模板支持 linux/amd64、linux/arm64、darwin/amd64、darwin/arm64、windows/amd64。归档包含插件声明、可执行文件、资源与 `LICENSE`。保持版权人和年份准确。
+模板支持 linux/amd64、linux/arm64、darwin/amd64、darwin/arm64、windows/amd64。归档包含插件声明、可执行文件、`assets/` 资源与 `LICENSE`。发布标签让资源保持外置，普通 Go 构建保留内嵌资源。保持版权人和年份准确。
 
 ## 准备版本
 

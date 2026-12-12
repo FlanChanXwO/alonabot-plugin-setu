@@ -1,0 +1,32 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{.Username}} · {{.Title}}</title>
+
+<style>{{.CSS}}</style>
+</head>
+<body>
+  <article class="fortune-card {{.ThemeColor}}">
+    {{if .Image}}
+    <img class="image" src="{{.Image}}" alt="">
+    {{end}}
+    <div class="content">
+
+      <header><span class="username">{{if gt (runes .Username) 12}}{{shortName .Username}}...{{else}}{{.Username}}{{end}}</span><time>{{.Date}}</time></header>
+      <section class="result">
+        <h1>{{.Title}}</h1>
+        <svg class="flower" viewBox="0 0 100 100" role="img" aria-label="运势 {{.Stars}}/7">
+          {{range $i := .StarIndexes}}<path class="petal{{if lt $i $.Stars}} filled{{end}}" d="M50 40 C35 27 38 11 50 5 C62 11 65 27 50 40Z" transform="rotate({{angle $i}} 50 50)"/>{{end}}
+          <circle cx="50" cy="50" r="3" fill="currentColor"/>
+        </svg>
+      </section>
+      <p class="description">{{.Description}}</p>
+      {{if .Tip}}<p class="extra">{{.Tip}}</p>{{end}}
+    </div>
+
+  </article>
+</body>
+</html>
