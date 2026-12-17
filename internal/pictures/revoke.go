@@ -20,7 +20,7 @@ type pictureRevocation struct {
 }
 
 // revokeDelay 按本次实际分级选择撤回范围，校验并换算配置中的秒数。
-func revokeDelay(values config.Values, adult bool) (time.Duration, error) {
+func revokeDelay(values config.Config, adult bool) (time.Duration, error) {
 	scope := values.String("auto_revoke_scope")
 	if scope != "all" && (scope != safeMode || adult) && (scope != adultMode || !adult) {
 		return 0, nil

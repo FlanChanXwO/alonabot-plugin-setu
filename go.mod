@@ -2,7 +2,7 @@ module github.com/FlanChanXwO/alonabot-plugin-setu
 
 go 1.27.3
 
-require github.com/AlonaBot/AlonaBot v0.6.1
+require github.com/AlonaBot/AlonaBot v0.6.2-0.20261217014305-2976cf3cd5d2
 
 require (
 	github.com/dustin/go-humanize v1.1.0 // indirect
