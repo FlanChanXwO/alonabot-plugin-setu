@@ -34,7 +34,7 @@ type pictureToolResult struct {
 
 type pictureConversation interface {
 	context.Context
-	Config() config.Values
+	Config() config.Config
 	T(string, ...any) string
 	Adapter() (*sdk.AdapterClient, error)
 	Session() string
