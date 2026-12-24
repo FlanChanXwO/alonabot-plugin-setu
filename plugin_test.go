@@ -284,6 +284,7 @@ func TestSetu(t *testing.T) {
 	t.Run("failures", testFailuresThroughCore)
 	t.Run("configured limit", testConfiguredPictureLimitThroughCore)
 	t.Run("revocation", testRevocationThroughCore)
+	t.Run("fortune", testFortuneThroughCore)
 }
 
 // manage 向测试 Core 的管理入口发送请求，核对状态并读取结果。
@@ -408,4 +409,41 @@ func testRevocationThroughCore(t *testing.T) {
 		!slices.Equal(last.MessageIDs, receipt.PlatformMessageIDs) {
 		t.Fatalf("unexpected revocation: %+v", last)
 	}
+}
+
+// testFortuneThroughCore 验证当日运势落库后不再取图、刷新需要管理员，以及收紧分级后不再使用已保存的 R18 配图。
+// 测试 Core 没有配置渲染服务，查看会停在渲染一步，此前的结果应已保存。
+func testFortuneThroughCore(t *testing.T) {
+	const unrendered = "The fortune card could not be rendered. Ask an administrator to check the rendering settings in Core and the h2i service."
+	requests := make(chan url.Values, 4)
+	source := ratedSource(t, requests)
+	harness := plugintest.New(t).Plugin(source).Config(source, `{"content_mode":"mix","fortune_content_mode":"r18"}`).Admin("admin").Start()
+	member, admin := plugintest.User{ID: "alice"}, plugintest.User{ID: "admin"}
+	chat := plugintest.Group("fortune")
+	requireNotice := func(input, want string) {
+		t.Helper()
+		result := harness.Text(chat, member, input)
+		if len(result.Sends) != 1 || result.Sends[0].Text() != want || len(result.Outcomes) != 1 || result.Outcomes[0].Err == nil {
+			t.Fatalf("%s: got %+v, want one failure notice %q", input, result, want)
+		}
+	}
+
+	requireNotice("/jrys", unrendered)
+	requireCatalogRequest(t, requests, "1", "1")
+	requireNotice("今日运势", unrendered)
+	requireNotice("/刷新运势", "An administrator is required to refresh this fortune.")
+	if len(requests) != 0 {
+		t.Fatal("saved fortune requested another picture")
+	}
+
+	var profile struct{ ID string }
+	manage(t, harness, "POST", "/api/v1/profiles", `{"name":"Setu safe","color":"teal"}`, &profile)
+	manage(t, harness, "PATCH", "/api/v1/profiles/"+profile.ID+"/plugins/alonabot-plugin-setu", `{"overrides":{"fortune_content_mode":"sfw"}}`, nil)
+	manage(t, harness, "PUT", "/api/v1/profiles/assignments/sessions", fmt.Sprintf(`{"session":"test:group:fortune","profile":%q}`, profile.ID), nil)
+	requireNotice("/jrys", "Your saved fortune contains R18 content. Refresh it before viewing with the current SFW settings.")
+
+	refresh := message.Chain{message.Text("/刷新运势 "), message.Mention(member.ID)}
+	harness.Message(chat, admin, refresh).RequireReply(t, "Cleared 1 daily fortunes. View again to draw a new result.")
+	requireNotice("/jrys", unrendered)
+	requireCatalogRequest(t, requests, "0", "1")
 }

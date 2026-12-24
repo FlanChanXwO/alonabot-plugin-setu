@@ -6,6 +6,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"net/http"
 	"time"
 
 	"github.com/AlonaBot/AlonaBot/sdk"
@@ -14,36 +15,30 @@ import (
 	"github.com/AlonaBot/AlonaBot/sdk/send"
 )
 
-// Image 保留已校验的图片字节和媒体类型，交给 SDK 上传。
-type Image struct {
-	Content []byte
-	MIME    string
-}
-
-// Options 指定已经解析的目标适配器、发送形式与撤回时间。
+// Options 指定目标适配器、发送形式与撤回时间，RevokeAfter 为 0 时不撤回。
 type Options struct {
 	AdapterID   string
 	ForwardMode string
 	RevokeAfter time.Duration
 }
 
-// Context 提供一次发送需要的活跃上下文与当前会话发送入口。
-type Context interface {
+// Conversation 提供当前会话的上下文与发送入口。
+type Conversation interface {
 	context.Context
 	Send(message.Content, ...send.Options) (*message.SendResult, error)
 }
 
-// Register 登记现有撤回任务，保持持久任务名称和负载格式。
+// Register 登记撤回任务，任务名称和负载已随旧版本持久化，不能更改。
 func Register(plugin *sdk.Plugin) {
-	plugin.OnTask(revokePictures).Handle(revokeSentPictures)
+	plugin.OnTask(revokePictures).Handle(revoke)
 }
 
-// SendImages 上传整批图片并发送；部分发送失败时仍为确认回执登记撤回。
-func SendImages(ctx Context, images []Image, options Options) (*message.SendResult, error) {
+// Send 上传整批图片并发送；部分发送失败时仍为确认回执登记撤回。
+func Send(ctx Conversation, images [][]byte, options Options) (*message.SendResult, error) {
 	// 1. 先上传整批图片，避免内联图片合计超过 SDK 帧限制。
 	chain := make(message.Chain, 0, len(images))
 	for _, image := range images {
-		ref, err := media.Upload(ctx, bytes.NewReader(image.Content), image.MIME)
+		ref, err := media.Upload(ctx, bytes.NewReader(image), http.DetectContentType(image))
 		if err != nil {
 			return nil, fmt.Errorf("upload picture: %w", err)
 		}

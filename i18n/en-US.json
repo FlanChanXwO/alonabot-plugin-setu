@@ -8,8 +8,10 @@
     "fortune.saved_r18": "Your saved fortune contains R18 content. Refresh it before viewing with the current SFW settings.",
     "fortune.admin_required": "An administrator is required to refresh this fortune.",
     "fortune.group_required": "Refresh group fortunes from a group conversation.",
-    "fortune.core_admin_required": "A Core administrator is required to refresh all fortunes.",
-    "fortune.failed": "Daily fortune failed: {reason}",
+    "fortune.failed": "Your daily fortune could not be sent. Try again later.",
+    "fortune.unknown_theme": "Unknown theme. Themes: arona, endfield, persona5, minecraft, minimal, random",
+    "fortune.rating_conflict": "The fortune rating requires a conversation that allows R18. Ask an administrator to check the settings.",
+    "fortune.render_failed": "The fortune card could not be rendered. Ask an administrator to check the rendering settings in Core and the h2i service.",
     "fortune.refreshed": "Cleared {count} daily fortunes. View again to draw a new result.",
     "fortune.preference_default": "Use conversation settings",
     "fortune.preference": "Theme: {theme}\nTags: {tags}\nThemes: arona, endfield, persona5, minecraft, minimal, random"

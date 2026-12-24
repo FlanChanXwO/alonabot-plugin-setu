@@ -8,8 +8,10 @@
     "fortune.saved_r18": "已保存的运势包含 R18 配图，请刷新后再按当前普通配图设置查看。",
     "fortune.admin_required": "刷新这项运势需要管理员权限。",
     "fortune.group_required": "请在群聊中刷新本群运势。",
-    "fortune.core_admin_required": "刷新全局运势需要 Core 管理员权限。",
-    "fortune.failed": "今日运势失败：{reason}",
+    "fortune.failed": "这次没能发出今日运势，请稍后再试。",
+    "fortune.unknown_theme": "没有这套主题。可选主题：arona、endfield、persona5、minecraft、minimal、random",
+    "fortune.rating_conflict": "运势配图分级需要当前会话允许 R18，请管理员检查配置。",
+    "fortune.render_failed": "运势卡片渲染失败，请管理员检查 Core 的渲染设置和 h2i 服务。",
     "fortune.refreshed": "已清理 {count} 条今日运势，下次查看时重新抽取。",
     "fortune.preference_default": "沿用会话配置",
     "fortune.preference": "主题：{theme}\n标签：{tags}\n可选主题：arona、endfield、persona5、minecraft、minimal、random"
