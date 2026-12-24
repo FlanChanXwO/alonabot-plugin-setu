@@ -2,7 +2,7 @@ module github.com/FlanChanXwO/alonabot-plugin-setu
 
 go 1.27.3
 
-require github.com/AlonaBot/AlonaBot v0.6.2-0.20261223000639-8baa643ae37b
+require github.com/AlonaBot/AlonaBot v0.6.2-0.20261224003155-a3a99d36abf3
 
 require (
 	github.com/Masterminds/semver/v3 v3.5.0 // indirect

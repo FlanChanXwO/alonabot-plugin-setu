@@ -364,9 +364,9 @@ func testProfileAndToolThroughCore(t *testing.T) {
 	sfw := plugintest.Private(member.ID)
 	enabled := plugintest.Group("r18-enabled")
 	var profile struct{ ID string }
-	manage(t, harness, "POST", "/api/v2/profiles", `{"name":"Setu mixed","color":"teal"}`, &profile)
-	manage(t, harness, "PATCH", "/api/v2/profiles/"+profile.ID+"/plugins/alonabot-plugin-setu", `{"overrides":{"content_mode":"mix"}}`, nil)
-	manage(t, harness, "PUT", "/api/v2/profiles/assignments/sessions", fmt.Sprintf(`{"session":"test:group:r18-enabled","profile":%q}`, profile.ID), nil)
+	manage(t, harness, "POST", "/api/v3/profiles", `{"name":"Setu mixed","color":"teal"}`, &profile)
+	manage(t, harness, "PATCH", "/api/v3/profiles/"+profile.ID+"/plugins/alonabot-plugin-setu", `{"overrides":{"content_mode":"mix"}}`, nil)
+	manage(t, harness, "PUT", "/api/v3/profiles/assignments/sessions", fmt.Sprintf(`{"session":"test:group:r18-enabled","profile":%q}`, profile.ID), nil)
 
 	requirePictures(t, harness.Text(sfw, member, "来三张 NEKOMIMI、白发瑟图"), 3, false)
 	requireCatalogRequest(t, requests, "0", "3", "NEKOMIMI", "白发")
@@ -420,9 +420,9 @@ func testRevocationThroughCore(t *testing.T) {
 	requirePictures(t, harness.Text(sfw, member, "来份色图"), 1, false)
 	requireCatalogRequest(t, requests, "0", "1")
 	var profile struct{ ID string }
-	manage(t, harness, "POST", "/api/v2/profiles", `{"name":"Setu adult","color":"teal"}`, &profile)
-	manage(t, harness, "PATCH", "/api/v2/profiles/"+profile.ID+"/plugins/alonabot-plugin-setu", `{"overrides":{"content_mode":"r18"}}`, nil)
-	manage(t, harness, "PUT", "/api/v2/profiles/assignments/sessions", fmt.Sprintf(`{"session":"test:group:adult","profile":%q}`, profile.ID), nil)
+	manage(t, harness, "POST", "/api/v3/profiles", `{"name":"Setu adult","color":"teal"}`, &profile)
+	manage(t, harness, "PATCH", "/api/v3/profiles/"+profile.ID+"/plugins/alonabot-plugin-setu", `{"overrides":{"content_mode":"r18"}}`, nil)
+	manage(t, harness, "PUT", "/api/v3/profiles/assignments/sessions", fmt.Sprintf(`{"session":"test:group:adult","profile":%q}`, profile.ID), nil)
 	result := harness.Text(plugintest.Group("adult"), member, "来两份色图")
 	requireCatalogRequest(t, requests, "1", "2")
 	if len(result.Sends) != 2 || result.Sends[0].Result == nil || result.Sends[0].Result.Status != message.SendPartial {

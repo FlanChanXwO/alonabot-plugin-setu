@@ -13,6 +13,8 @@ import (
 	"github.com/AlonaBot/AlonaBot/sdk/media"
 	"github.com/AlonaBot/AlonaBot/sdk/message"
 	"github.com/AlonaBot/AlonaBot/sdk/permission"
+	"github.com/AlonaBot/AlonaBot/sdk/permission/caller"
+	"github.com/AlonaBot/AlonaBot/sdk/platform"
 	"github.com/AlonaBot/AlonaBot/sdk/send"
 	"github.com/AlonaBot/AlonaBot/sdk/tool"
 )
@@ -36,7 +38,7 @@ type pictureConversation interface {
 	context.Context
 	Config() config.Config
 	T(string, ...any) string
-	Adapter() (*sdk.AdapterClient, error)
+	Adapter() (*platform.Client, error)
 	Session() string
 	Send(message.Content, ...send.Options) (*message.SendResult, error)
 }
@@ -46,7 +48,7 @@ func Register(plugin *sdk.Plugin) {
 	source := newPictureSource()
 	plugin.Regex(trigger).ID("setu").Permission(permission.Anyone).Handle(source.handlePhrase)
 	plugin.Tool("get_setu_image").
-		Access(tool.AccessAllowlist, officialAgentID).
+		Permission(caller.ID(officialAgentID)).
 		Description("Fetch and send random illustrations to the current conversation.").DefaultPolicy(tool.DefaultAllow).
 		Effect(tool.Write).
 		Handle(source.handleTool)
