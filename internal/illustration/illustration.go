@@ -3,8 +3,8 @@ package illustration
 import (
 	"context"
 	"fmt"
-	"github.com/AlonaBot/AlonaBot/sdk"
 	"github.com/AlonaBot/AlonaBot/sdk/config"
+	"github.com/AlonaBot/AlonaBot/sdk/platform"
 	"github.com/AlonaBot/AlonaBot/sdk/send"
 
 	"github.com/AlonaBot/AlonaBot/sdk/message"
@@ -15,8 +15,8 @@ type handler struct{ source *Source }
 
 type conversation interface {
 	context.Context
-	Config() config.Values
-	Adapter() (*sdk.AdapterClient, error)
+	Config() config.Config
+	Adapter() (*platform.Client, error)
 	Send(message.Content, ...send.Options) (*message.SendResult, error)
 }
 

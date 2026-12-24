@@ -12,7 +12,7 @@ import (
 	"github.com/AlonaBot/AlonaBot/sdk/task"
 )
 
-var revokePictures = task.Task[pictureRevocation]("revoke_pictures")
+var revokePictures = task.New[pictureRevocation]("revoke_pictures")
 
 type pictureRevocation struct {
 	Refs []string `json:"refs"`

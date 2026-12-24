@@ -10,12 +10,12 @@ import (
 	"time"
 	_ "time/tzdata" // 发行包在缺少系统时区资料时仍可使用配置时区。
 
-	"github.com/AlonaBot/AlonaBot/sdk"
 	"github.com/AlonaBot/AlonaBot/sdk/component"
 	"github.com/AlonaBot/AlonaBot/sdk/config"
 	"github.com/AlonaBot/AlonaBot/sdk/errcode"
 	"github.com/AlonaBot/AlonaBot/sdk/message"
 	"github.com/AlonaBot/AlonaBot/sdk/permission"
+	"github.com/AlonaBot/AlonaBot/sdk/platform"
 	"github.com/AlonaBot/AlonaBot/sdk/render"
 	"github.com/AlonaBot/AlonaBot/sdk/send"
 	"github.com/FlanChanXwO/alonabot-plugin-setu/internal/delivery"
@@ -49,9 +49,9 @@ type fortuneContext interface {
 	Session() string
 	IsGroup() bool
 	Has(permission.Permission) bool
-	Config() config.Values
+	Config() config.Config
 	T(string, ...any) string
-	Adapter() (*sdk.AdapterClient, error)
+	Adapter() (*platform.Client, error)
 	Send(message.Content, ...send.Options) (*message.SendResult, error)
 }
 
@@ -112,7 +112,7 @@ func (service *service) lockUser(key UserIdentity) func() {
 }
 
 // today 按已配置的时区确定当前日期，保留无效时区的错误。
-func today(values config.Values) (string, error) {
+func today(values config.Config) (string, error) {
 	zone, err := time.LoadLocation(values.String("fortune_timezone"))
 	if err != nil {
 		return "", fmt.Errorf("load fortune timezone: %w", err)
@@ -132,7 +132,7 @@ func checkFortune(ctx fortuneContext) error {
 }
 
 // selectRating 根据运势独立配置选择分级，在取图前检查会话的 R18 允许范围。
-func selectRating(values config.Values) (bool, error) {
+func selectRating(values config.Config) (bool, error) {
 	mode := values.String("fortune_content_mode")
 	if mode != safeRating && values.String("content_mode") == safeRating {
 		return false, fmt.Errorf("fortune content mode %s requires a conversation that allows R18 pictures", mode)
@@ -157,7 +157,7 @@ func drawStars() int {
 }
 
 // chooseTheme 优先个人偏好，随机主题在当日首次查看时固定。
-func (service *service) chooseTheme(values config.Values, pref preference, record *dailyFortune) (string, error) {
+func (service *service) chooseTheme(values config.Config, pref preference, record *dailyFortune) (string, error) {
 	name := values.String("fortune_theme")
 	if pref.Theme != "" {
 		name = pref.Theme

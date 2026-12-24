@@ -3,12 +3,13 @@ module github.com/FlanChanXwO/alonabot-plugin-setu
 go 1.27.3
 
 require (
-	github.com/AlonaBot/AlonaBot v0.6.1
+	github.com/AlonaBot/AlonaBot v0.6.2-0.20261224073222-0bf90b51ed53
 	gorm.io/gorm v1.31.2
 )
 
 require (
-	github.com/AlonaBot/htmlrender v0.1.0 // indirect
+	github.com/AlonaBot/htmlrender v0.2.0 // indirect
+	github.com/Masterminds/semver/v3 v3.5.0 // indirect
 	github.com/dustin/go-humanize v1.1.0 // indirect
 	github.com/google/jsonschema-go v0.4.3 // indirect
 	github.com/google/uuid v1.6.0 // indirect

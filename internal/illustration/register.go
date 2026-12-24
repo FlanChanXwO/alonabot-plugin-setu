@@ -4,6 +4,7 @@ package illustration
 import (
 	"github.com/AlonaBot/AlonaBot/sdk"
 	"github.com/AlonaBot/AlonaBot/sdk/permission"
+	"github.com/AlonaBot/AlonaBot/sdk/permission/caller"
 	"github.com/AlonaBot/AlonaBot/sdk/tool"
 )
 
@@ -12,7 +13,7 @@ func Register(plugin *sdk.Plugin, source *Source, agentID string) {
 	service := &handler{source: source}
 	plugin.Regex(trigger).ID("setu").Permission(permission.Anyone).Handle(service.handlePhrase)
 	plugin.Tool("get_setu_image").
-		Access(tool.AccessAllowlist, agentID).
+		Permission(caller.ID(agentID)).
 		Description("Fetch and send random illustrations to the current conversation.").DefaultPolicy(tool.DefaultAllow).
 		Effect(tool.Write).
 		Handle(service.handleTool)

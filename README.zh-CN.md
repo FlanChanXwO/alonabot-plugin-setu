@@ -80,13 +80,15 @@
 
 ## 本地验证与打包
 
+从源码构建的插件仅支持**组件协议 3.0**。请用 `go.mod` 锁定的 SDK 构建 CLI，并成套升级 Core 和全部组件，不能混用协议 2 的包。
+
 使用与本仓 `go.mod` 匹配的 SDK 与 CLI，运行 `alonabot run .` 后在控制台输入「来份色图」。该命令访问真实图源；离线验证见[开发指南](docs/agent/development.md)。
 
 Linux amd64 打包：`alonabot pack . --tags setu_external_assets --target linux/amd64`。主题和字体随包放在 `assets/`，由 SDK 定位，h2i 加载。普通 `go build` 保留内嵌资源，并由 SDK 释放到受管目录。维护者发布步骤见[发布指南](docs/agent/releasing.md)。
 
 ## 工程与开发
 
-基于个人模板创建，工程维护方式沿用 RSS 插件。SDK 与 CI／发行使用 `@latest`，CLI 与实际解析的 SDK 匹配。
+基于个人模板创建，工程维护方式沿用 RSS 插件。CI 和发行使用 `go.mod` 锁定的 SDK 与配套 CLI。
 
 [使用](docs/agent/usage.md) · [开发](docs/agent/development.md) · [架构](ARCHITECTURE.md) · [规范](docs/agent/coding-standards.md) · [贡献](CONTRIBUTING.zh-CN.md)
 

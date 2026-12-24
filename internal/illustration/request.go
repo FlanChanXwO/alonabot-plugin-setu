@@ -69,7 +69,7 @@ func parseRequest(count int, tags []string) Request {
 }
 
 // resolve 按会话 Profile 校验数量和分级，返回本次实际请求。
-func (request Request) resolve(values config.Values) (Request, error) {
+func (request Request) resolve(values config.Config) (Request, error) {
 	maxPictures := int(values.Int("max_pictures"))
 	if request.Count < 1 || request.Count > maxPictures {
 		return request, &requestError{key: "setu.invalid_count", max: maxPictures}
