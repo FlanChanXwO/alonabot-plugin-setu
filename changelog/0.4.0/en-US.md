@@ -1,13 +1,15 @@
-# 0.4.0 - 2026-12-12
+# 0.4.0 - 2026-12-24
+
+**Requires Core 0.7.** Upgrade Core and all components together; earlier Core versions cannot load this release. Existing settings, conversation Profile overrides, and illustration phrases keep working.
 
 ## Added
 
-- Add daily fortune cards, personal theme and tag preferences, and user, mentioned-user, group, and global refresh. The official Agent can view fortunes; refresh tools require confirmation by default.
-- Persist stars, illustrations, and theme text per conversation, user, and date, including after component restarts. Fortune ratings, timezone, and conversation Profile overrides have dedicated settings.
-- Port Blue Archive, Endfield, Persona 5, Minecraft, and Minimal to Go templates rendered through h2i Chromium.
+- Add daily fortunes, personal theme and tag preferences, and refresh for yourself, a mentioned user, a group, or everyone. The official Agent can view fortunes. Refresh tools require confirmation by default, and the group and global tools are limited to the corresponding administrators ([#8](https://github.com/FlanChanXwO/alonabot-plugin-setu/pull/8)).
+- Save stars, illustrations, and theme text per conversation, user, and date, so results survive component restarts. Fortune ratings, timezone, and conversation Profile overrides have their own settings ([#8](https://github.com/FlanChanXwO/alonabot-plugin-setu/pull/8)).
+- Include five themes: Blue Archive, Endfield, Persona 5, Minecraft, and Minimal. They require a configured h2i service ([#8](https://github.com/FlanChanXwO/alonabot-plugin-setu/pull/8)).
 
 ## Changed
 
-- Separate illustration retrieval, media delivery, and daily fortunes while sharing chat and tool workflows and preserving existing illustration phrases, counts, ratings, and revocation behavior.
+- Move to the AlonaBot 0.7 SDK and component protocol 3.0 ([#9](https://github.com/FlanChanXwO/alonabot-plugin-setu/pull/9), [#10](https://github.com/FlanChanXwO/alonabot-plugin-setu/pull/10)).
 - License the plugin and contributions under AGPL-3.0 and retain source attribution and third-party notices.
-- Manage themes and fonts through the SDK, shipping release assets in `assets/` while retaining embedded resources for ordinary Go builds. Render fonts through SDK Assets and remove custom CSS URL conversion while preserving all five themes visually.
+- Ship themes and fonts in `assets/` in release packages. Ordinary Go builds still embed them.

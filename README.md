@@ -68,11 +68,11 @@ Preferences are shared across conversations on the same adapter instance. A them
 | `fortune_allow_user_refresh` | `false`; permits ordinary users to refresh their own fortune in the current conversation when enabled |
 | `fortune_auto_revoke_scope` | `none`, `sfw`, `r18`, or `all`; uses `auto_revoke_delay` |
 
-All listed settings support conversation Profile overrides; the timezone is global. Fortune illustrations have their own rating setting. Tightening it to SFW blocks a saved adult illustration until refreshed. Rendering or delivery failures preserve the daily record and report the cause.
+All listed settings support conversation Profile overrides; the timezone is global. Fortune illustrations have their own rating setting. Tightening it to SFW blocks a saved adult illustration until refreshed. Rendering or delivery failures preserve the daily record; the cause is written to the Core log.
 
 ### Refresh and Agent tools
 
-- `/刷新运势`: refresh your own fortune. Administrators can mention one user to refresh that user's fortune in the current conversation.
+- `/刷新运势`: refresh your own fortune, restricted to administrators by default. Administrators can mention one user after the command to refresh that user's fortune in the current conversation.
 - `/刷新本群运势`: chat or Core administrators clear today's results in the current group.
 - `/刷新全局运势`: Core administrators clear all today's results.
 
@@ -80,7 +80,7 @@ The next view after a refresh draws a new result. The official Agent can call `g
 
 ## Test and package locally
 
-Source builds require **component protocol 3.0**. Build the CLI from the SDK pinned in `go.mod`. Upgrade Core and all components together; protocol 2 packages cannot run on this Core.
+This version requires **Core 0.7** (component protocol 3.0). Build from source with the SDK pinned in `go.mod` and its matching CLI. Upgrade Core and all components together; protocol 2 packages cannot run on this Core.
 
 Use the SDK and matching CLI specified by `go.mod`. Run `alonabot run .` and enter “来份色图” in the console. This accesses the live image source; see the [development guide](docs/agent/development.md) for offline checks.
 
@@ -88,7 +88,7 @@ For Linux amd64, run `alonabot pack . --tags setu_external_assets --target linux
 
 ## Development
 
-Generated from FlanChanXwO/alonabot-plugin-template and organized like the RSS plugin. CI and release builds resolve the SDK with `@latest` and use the matching CLI.
+Generated from FlanChanXwO/alonabot-plugin-template and organized like the RSS plugin. CI and release builds use the SDK pinned in `go.mod` and its matching CLI.
 
 [Usage](docs/agent/usage.md) · [Development](docs/agent/development.md) · [Architecture](ARCHITECTURE.md) · [Standards](docs/agent/coding-standards.md) · [Contributing](CONTRIBUTING.md)
 

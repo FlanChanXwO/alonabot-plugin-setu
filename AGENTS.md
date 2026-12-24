@@ -1,6 +1,6 @@
 # Setu 开发约定
 
-公开入口在根包 New，组装实例共享图源、图片发送和今日运势。internal/illustration 负责短语、图片工具与取图；internal/delivery 负责媒体上传、发送回执与持久撤回；internal/fortune 负责运势命令、偏好、受管 SQLite 和 h2i 模板渲染。注册文件只连接具名处理函数，业务状态由所属包持有。
+公开入口在根包 New，只创建共享图源、登记迁移和各功能。internal/illustration 与 internal/fortune 是两个互不依赖的功能包，分别负责取图和每日运势；它们共用 internal/gallery（图源）、internal/delivery（发送与撤回），运势另用 internal/theme（主题渲染）和 internal/store（持久化）。
 
 按任务读取 [架构](ARCHITECTURE.md)、[编码规范](docs/agent/coding-standards.md)、[开发指南](docs/agent/development.md)、[贡献指南](CONTRIBUTING.zh-CN.md)和[文档索引](docs/agent/index.md)。共享技能由个人模板子模块提供，本仓文档定义实际路径和验证方式。
 
