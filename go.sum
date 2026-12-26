@@ -1,5 +1,7 @@
-github.com/AlonaBot/AlonaBot v0.6.2-0.20261224003155-a3a99d36abf3 h1:57un5PgxZu2mbziqAiQaNyTmxtiwSnLAQ95+gEuS1Ow=
-github.com/AlonaBot/AlonaBot v0.6.2-0.20261224003155-a3a99d36abf3/go.mod h1:BKpZiJdZM/VtJxTgZST/YC1fW7iIcInFhhA2bB7lcNA=
+github.com/AlonaBot/AlonaBot v0.6.2-0.20261224073222-0bf90b51ed53 h1:KnmBuOU+98veH1pNH5AhALZoyitf2mKTITxOClnXptI=
+github.com/AlonaBot/AlonaBot v0.6.2-0.20261224073222-0bf90b51ed53/go.mod h1:BKpZiJdZM/VtJxTgZST/YC1fW7iIcInFhhA2bB7lcNA=
+github.com/AlonaBot/htmlrender v0.2.0 h1:A59reoM1WqWnp7hD6RHgDfrCA0rEP2lDWFmfnxj5d/4=
+github.com/AlonaBot/htmlrender v0.2.0/go.mod h1:XJDp9j02hWJgH/LPtyedn/VPCmjPIPZ5FxQcBQ+hix4=
 github.com/Masterminds/semver/v3 v3.5.0 h1:kQceYJfbupGfZOKZQg0kou0DgAKhzDg2NZPAwZ/2OOE=
 github.com/Masterminds/semver/v3 v3.5.0/go.mod h1:4V+yj/TJE1HU9XfppCwVMZq3I84lprf4nC11bSS5beM=
 github.com/dustin/go-humanize v1.1.0 h1:dbKTrvD0klcbBV/h4AWJdMuZogJACoMlvWIWZ5b2xWg=
@@ -30,6 +32,8 @@ github.com/remyoudompheng/bigfft v0.0.0-20230129092748-24d4a6f8daec h1:W09IVJc94
 github.com/remyoudompheng/bigfft v0.0.0-20230129092748-24d4a6f8daec/go.mod h1:qqbHyh8v60DhA7CoWK5oRCqLrMHRGoxYCSS9EjAz6Eo=
 github.com/yuin/goldmark v1.7.16 h1:n+CJdUxaFMiDUNnWC3dMWCIQJSkxH4uz3ZwQBkAlVNE=
 github.com/yuin/goldmark v1.7.16/go.mod h1:ip/1k0VRfGynBgxOz0yCqHrbZXhcjxyuS66Brc7iBKg=
+github.com/yuin/goldmark/v2 v2.1.16 h1:MXvCVo+Cb2SVJ5cwJUzXetDjI7HECRJCkcqylEQtcJo=
+github.com/yuin/goldmark/v2 v2.1.16/go.mod h1:G6M4/qOFtfn01/o14BU1UR2Lo5N3S9Qo7xCuz/sHjGQ=
 go.yaml.in/yaml/v3 v3.0.5 h1:N6y/pJk8buWs9NY5ERU2HSMfm+IuD/OtfdAnq6kESPw=
 go.yaml.in/yaml/v3 v3.0.5/go.mod h1:HVTZu1O7/Vkt2N+BFy8Zza+lnLsABggaTM2ZpNIGuKg=
 golang.org/x/mod v0.42.0 h1:ICeL3t2L30ljSPHHxDnR4fqVcBt/zR2zJAb9juavmQg=

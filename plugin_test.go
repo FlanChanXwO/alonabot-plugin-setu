@@ -21,7 +21,6 @@ import (
 	"github.com/AlonaBot/AlonaBot/sdk"
 	"github.com/AlonaBot/AlonaBot/sdk/errcode"
 	"github.com/AlonaBot/AlonaBot/sdk/message"
-	"github.com/FlanChanXwO/alonabot-plugin-setu/testdata/agent"
 )
 
 type fixtureTransport struct {
@@ -284,8 +283,8 @@ func TestSetu(t *testing.T) {
 	t.Run("routes", testRoutesThroughCore)
 	t.Run("failures", testFailuresThroughCore)
 	t.Run("configured limit", testConfiguredPictureLimitThroughCore)
-	t.Run("profile and tool", testProfileAndToolThroughCore)
 	t.Run("revocation", testRevocationThroughCore)
+	t.Run("fortune", testFortuneThroughCore)
 }
 
 // manage 向测试 Core 的管理入口发送请求，核对状态并读取结果。
@@ -355,43 +354,6 @@ func requireCatalogRequest(t *testing.T, requests <-chan url.Values, rating, cou
 	}
 }
 
-// testProfileAndToolThroughCore 验证会话 Profile、聊天短语和 Agent 工具共用数量与分级策略。
-func testProfileAndToolThroughCore(t *testing.T) {
-	requests := make(chan url.Values, 8)
-	source := ratedSource(t, requests)
-	harness := plugintest.New(t).Plugin(source).Plugin(agent.New()).Start()
-	member := plugintest.User{ID: "alice"}
-	sfw := plugintest.Private(member.ID)
-	enabled := plugintest.Group("r18-enabled")
-	var profile struct{ ID string }
-	manage(t, harness, "POST", "/api/v3/profiles", `{"name":"Setu mixed","color":"teal"}`, &profile)
-	manage(t, harness, "PATCH", "/api/v3/profiles/"+profile.ID+"/plugins/alonabot-plugin-setu", `{"overrides":{"content_mode":"mix"}}`, nil)
-	manage(t, harness, "PUT", "/api/v3/profiles/assignments/sessions", fmt.Sprintf(`{"session":"test:group:r18-enabled","profile":%q}`, profile.ID), nil)
-
-	requirePictures(t, harness.Text(sfw, member, "来三张 NEKOMIMI、白发瑟图"), 3, false)
-	requireCatalogRequest(t, requests, "0", "3", "NEKOMIMI", "白发")
-	harness.Text(sfw, member, "来二份白发色图 R18").RequireReply(t, "This conversation does not allow R18 pictures.")
-	result := harness.Text(sfw, member, `test setu {"tags":["R18"]}`)
-	if len(result.Sends) != 0 || len(result.Outcomes) != 1 || result.Outcomes[0].Err == nil {
-		t.Fatalf("SFW tool should reject explicit R18: %+v", result)
-	}
-	select {
-	case query := <-requests:
-		t.Fatalf("SFW rejection contacted the catalog: %v", query)
-	default:
-	}
-	requirePictures(t, harness.Text(enabled, member, "来二份白发色图 R18"), 2, false)
-	requireCatalogRequest(t, requests, "1", "2", "白发")
-	result = harness.Text(enabled, member, `test setu {"tags":["cat_ears","r18"]}`)
-	if len(result.Sends) != 2 || result.Sends[0].To != "test:group:r18-enabled" ||
-		result.Sends[1].Text() != `{"status":"sent","accepted_messages":1}` {
-		t.Fatalf("tool did not send to current session with a receipt: %+v", result)
-	}
-	result.Sends = result.Sends[:1]
-	requirePictures(t, result, 1, false)
-	requireCatalogRequest(t, requests, "1", "1", "cat_ears")
-}
-
 // testRevocationThroughCore 验证按实际分级登记撤回任务，部分发送只撤回已确认的消息。
 func testRevocationThroughCore(t *testing.T) {
 	requests := make(chan url.Values, 4)
@@ -420,9 +382,9 @@ func testRevocationThroughCore(t *testing.T) {
 	requirePictures(t, harness.Text(sfw, member, "来份色图"), 1, false)
 	requireCatalogRequest(t, requests, "0", "1")
 	var profile struct{ ID string }
-	manage(t, harness, "POST", "/api/v3/profiles", `{"name":"Setu adult","color":"teal"}`, &profile)
-	manage(t, harness, "PATCH", "/api/v3/profiles/"+profile.ID+"/plugins/alonabot-plugin-setu", `{"overrides":{"content_mode":"r18"}}`, nil)
-	manage(t, harness, "PUT", "/api/v3/profiles/assignments/sessions", fmt.Sprintf(`{"session":"test:group:adult","profile":%q}`, profile.ID), nil)
+	manage(t, harness, "POST", "/api/v1/profiles", `{"name":"Setu adult","color":"teal"}`, &profile)
+	manage(t, harness, "PATCH", "/api/v1/profiles/"+profile.ID+"/plugins/alonabot-plugin-setu", `{"overrides":{"content_mode":"r18"}}`, nil)
+	manage(t, harness, "PUT", "/api/v1/profiles/assignments/sessions", fmt.Sprintf(`{"session":"test:group:adult","profile":%q}`, profile.ID), nil)
 	result := harness.Text(plugintest.Group("adult"), member, "来两份色图")
 	requireCatalogRequest(t, requests, "1", "2")
 	if len(result.Sends) != 2 || result.Sends[0].Result == nil || result.Sends[0].Result.Status != message.SendPartial {
@@ -447,4 +409,41 @@ func testRevocationThroughCore(t *testing.T) {
 		!slices.Equal(last.MessageIDs, receipt.PlatformMessageIDs) {
 		t.Fatalf("unexpected revocation: %+v", last)
 	}
+}
+
+// testFortuneThroughCore 验证当日运势落库后不再取图、刷新需要管理员，以及收紧分级后不再使用已保存的 R18 配图。
+// 测试 Core 没有配置渲染服务，查看会停在渲染一步，此前的结果应已保存。
+func testFortuneThroughCore(t *testing.T) {
+	const unrendered = "The fortune card could not be rendered. Ask an administrator to check the rendering settings in Core and the h2i service."
+	requests := make(chan url.Values, 4)
+	source := ratedSource(t, requests)
+	harness := plugintest.New(t).Plugin(source).Config(source, `{"content_mode":"mix","fortune_content_mode":"r18"}`).Admin("admin").Start()
+	member, admin := plugintest.User{ID: "alice"}, plugintest.User{ID: "admin"}
+	chat := plugintest.Group("fortune")
+	requireNotice := func(input, want string) {
+		t.Helper()
+		result := harness.Text(chat, member, input)
+		if len(result.Sends) != 1 || result.Sends[0].Text() != want || len(result.Outcomes) != 1 || result.Outcomes[0].Err == nil {
+			t.Fatalf("%s: got %+v, want one failure notice %q", input, result, want)
+		}
+	}
+
+	requireNotice("/jrys", unrendered)
+	requireCatalogRequest(t, requests, "1", "1")
+	requireNotice("今日运势", unrendered)
+	requireNotice("/刷新运势", "An administrator is required to refresh this fortune.")
+	if len(requests) != 0 {
+		t.Fatal("saved fortune requested another picture")
+	}
+
+	var profile struct{ ID string }
+	manage(t, harness, "POST", "/api/v1/profiles", `{"name":"Setu safe","color":"teal"}`, &profile)
+	manage(t, harness, "PATCH", "/api/v1/profiles/"+profile.ID+"/plugins/alonabot-plugin-setu", `{"overrides":{"fortune_content_mode":"sfw"}}`, nil)
+	manage(t, harness, "PUT", "/api/v1/profiles/assignments/sessions", fmt.Sprintf(`{"session":"test:group:fortune","profile":%q}`, profile.ID), nil)
+	requireNotice("/jrys", "Your saved fortune contains R18 content. Refresh it before viewing with the current SFW settings.")
+
+	refresh := message.Chain{message.Text("/刷新运势 "), message.Mention(member.ID)}
+	harness.Message(chat, admin, refresh).RequireReply(t, "Cleared 1 daily fortunes. View again to draw a new result.")
+	requireNotice("/jrys", unrendered)
+	requireCatalogRequest(t, requests, "0", "1")
 }

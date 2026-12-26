@@ -36,7 +36,7 @@ args=()
 for target in "${targets[@]}"; do
   args+=(--target "$target")
 done
-alonabot pack . "${args[@]}" --out dist
+alonabot pack . --tags setu_external_assets "${args[@]}" --out dist
 for archive in dist/*.tar.gz; do
   if ! tar -tzf "$archive" | grep -x LICENSE > /dev/null; then
     echo "Archive is missing LICENSE: $archive" >&2

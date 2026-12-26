@@ -1,4 +1,4 @@
-package pictures
+package delivery
 
 import (
 	"context"
@@ -8,24 +8,21 @@ import (
 	"time"
 
 	"github.com/AlonaBot/AlonaBot/sdk"
-	"github.com/AlonaBot/AlonaBot/sdk/config"
 	"github.com/AlonaBot/AlonaBot/sdk/message"
 	"github.com/AlonaBot/AlonaBot/sdk/task"
 )
 
-var revokePictures = task.New[pictureRevocation]("revoke_pictures")
+var revokePictures = task.New[revocation]("revoke_pictures")
 
-type pictureRevocation struct {
+type revocation struct {
 	Refs []string `json:"refs"`
 }
 
-// revokeDelay 按本次实际分级选择撤回范围，校验并换算配置中的秒数。
-func revokeDelay(values config.Config, adult bool) (time.Duration, error) {
-	scope := values.String("auto_revoke_scope")
-	if scope != "all" && (scope != safeMode || adult) && (scope != adultMode || !adult) {
+// RevokeDelay 按本次实际分级选择撤回范围，校验并换算配置中的秒数。
+func RevokeDelay(scope string, seconds int64, adult bool) (time.Duration, error) {
+	if scope != "all" && (scope != "sfw" || adult) && (scope != "r18" || !adult) {
 		return 0, nil
 	}
-	seconds := values.Int("auto_revoke_delay")
 	if seconds < 0 || seconds > math.MaxInt64/int64(time.Second) {
 		return 0, fmt.Errorf("auto_revoke_delay is out of range: %d", seconds)
 	}
@@ -44,15 +41,15 @@ func scheduleRevoke(ctx context.Context, sent *message.SendResult, delay time.Du
 		}
 		return nil
 	}
-	if _, err := revokePictures.At(ctx, time.Now().Add(delay), pictureRevocation{Refs: refs}); err != nil {
+	if _, err := revokePictures.At(ctx, time.Now().Add(delay), revocation{Refs: refs}); err != nil {
 		return fmt.Errorf("schedule picture revocation: %w", err)
 	}
 	return nil
 }
 
-// revokeSentPictures 撤回任务携带的全部消息引用，并汇总逐项失败与原始错误。
-func revokeSentPictures(ctx *sdk.TaskContext, revocation pictureRevocation) error {
-	result, err := ctx.Delete(revocation.Refs...)
+// revoke 撤回任务携带的全部消息引用，并汇总逐项失败与原始错误。
+func revoke(ctx *sdk.TaskContext, payload revocation) error {
+	result, err := ctx.Delete(payload.Refs...)
 	if result == nil {
 		return fmt.Errorf("revoke pictures: %w", err)
 	}

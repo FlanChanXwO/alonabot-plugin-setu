@@ -1,11 +1,34 @@
 # Setu 架构 / Architecture
 
-本页维护入口、依赖与状态所有者；调整职责或持久化语义时同步更新。This page owns entry points, dependency direction and state ownership.
+本页维护入口、依赖与状态所有者；调整职责或持久化语义时同步更新。
 
-进程入口 → 根包 New → internal/pictures 的 Register → 业务函数。依赖只向 SDK、标准库和既有依赖流动。The executable calls the public New constructor, which creates an independent plugin and delegates registration to the internal package.
+## 根入口组装功能与共用包
 
-internal/pictures 按注册、消息／命令处理和业务操作分文件；只有实际需要的包。
+`cmd/alonabot-plugin-setu` → 根包 `New` → 登记迁移、取图、撤回任务和运势。
 
-短语与 Agent 工具共用同一取图和发送流程。插件实例持有 HTTP 客户端与共享下载队列；Core 提供会话配置快照，管理已上传媒体并持久化撤回任务。 Chat phrases and the Agent tool share image retrieval and delivery. The plugin owns its HTTP client and shared download slots. Core owns conversation configuration snapshots, uploaded media, and persisted revocation tasks.
+| 包 | 职责 |
+| --- | --- |
+| `internal/illustration` | 取图功能：解析短语和工具参数，按会话配置决定数量与分级 |
+| `internal/fortune` | 运势功能：每日抽取、刷新权限和个人偏好 |
+| `internal/gallery` | 查询图片目录并下载原图 |
+| `internal/delivery` | 上传图片、选择发送形式，并为已确认的消息登记撤回 |
+| `internal/theme` | 加载五套主题、抽取文案，经 h2i 渲染卡片 |
+| `internal/store` | 每日运势和个人偏好的表结构、迁移与事务 |
 
-公开入口测试驱动真实 Core 与受管存储；外部服务使用本地 HTTP／Adapter 替身。编译检查依赖，审查检查职责与许可。Public-entry integration tests exercise the real Core and storage; platform fixtures are reported separately from live-platform use.
+依赖方向：根包 → 功能包 → 共用包。两个功能包互不依赖，四个共用包也互不依赖。功能包内，`handler.go` 和 `tool.go` 读取会话并回复，业务规则放在其余文件。
+
+撤回任务名 `revoke_pictures` 和 JSON 负载已随旧版本持久化，保持不变。
+
+## 状态由实际所有者持有
+
+根入口每次创建独立的图源客户端和功能状态。同一实例的 HTTP 客户端和下载额度由取图与运势共享。发送使用 Core 受管媒体和持久任务。
+
+主题资源统一放在 `assets/`。发布通过 `setu_external_assets` 标签将资源外置到安装包；普通 Go 构建使用 SDK `component.FromFS`，由 Core 释放资源。运势首次使用时经 `component.PackageDir` 读取同一目录，加载结果由本实例持有。渲染通过 `render.Request.Assets` 传递资源，字体由 h2i 加载。
+
+运势记录以实例、会话、用户和日期为复合主键，个人偏好以实例、用户为主键。配图字节、星级、随机主题和各主题文案保存到受管数据库，组件重启后继续使用。
+
+同一用户的查看、刷新和偏好修改依次执行，群和全局刷新与它们互斥，直到结果写入数据库；渲染和发送不占用锁。取图和渲染在数据库事务外执行。切换主题保留配图，修改标签在同一事务内保存偏好并清除相关配图。
+
+## 用实际入口验收
+
+公开入口集成测试使用真实 Core、受管 SQLite 和媒体 RPC，图源和 Adapter 使用替身。浏览器视觉验收使用真实 h2i Chromium 检查五套主题的完整图片。

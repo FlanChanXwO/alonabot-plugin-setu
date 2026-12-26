@@ -2,7 +2,7 @@ id: alonabot-plugin-setu
 name: Setu
 role: plugin
 source: github.com/FlanChanXwO/alonabot-plugin-setu
-version: 0.3.2
+version: 0.4.0
 author: FlanChanXwO
-description: Send random illustrations through chat phrases and an agent tool, with per-conversation rating.
+description: Send random illustrations and daily fortune cards with per-conversation settings.
 icon: logo.webp

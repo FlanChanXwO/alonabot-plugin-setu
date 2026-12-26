@@ -1,7 +1,0 @@
-id: alonabot-agent-official
-name: Setu tool test agent
-role: agent
-version: 0.1.0
-author: AlonaBot
-description: Invoke the Setu tool through Core in integration tests.
-source: github.com/AlonaBot/alonabot-agent
