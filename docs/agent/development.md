@@ -1,6 +1,6 @@
 # 开发 Setu
 
-使用 asdf 管理 Go 1.27.3。克隆时初始化个人模板子模块：
+使用 asdf 管理 Go 1.27.5。克隆时初始化个人模板子模块：
 
 ```fish
 git clone --recurse-submodules https://github.com/FlanChanXwO/alonabot-plugin-setu.git

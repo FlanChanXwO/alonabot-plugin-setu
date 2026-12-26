@@ -1,4 +1,4 @@
-# 0.4.0 - 2026-12-24
+# 0.4.0 - 2026-12-26
 
 **Requires Core 0.7.** Upgrade Core and all components together; earlier Core versions cannot load this release. Existing settings, conversation Profile overrides, and illustration phrases keep working.
 
