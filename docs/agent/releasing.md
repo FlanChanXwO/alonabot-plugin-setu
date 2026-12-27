@@ -27,13 +27,15 @@ git push origin v0.1.0
 
 ## 自动发布
 
-推送 `v*` 标签触发 [.github/workflows/release.yml](../../.github/workflows/release.yml)。工作流使用 `go.mod` 锁定的 SDK 构建 CLI，运行测试、vet 与 `alonabot check .`，再调用 [scripts/release.sh](../../scripts/release.sh)：
+推送 `v*` 标签触发[发布工作流](../../.github/workflows/release.yml)。工作流用 [release.sh](../../scripts/release.sh) 的 `--prepare-only` 模式校验版本、来源和双语 changelog，生成 `dist/notes.md`。随后使用 `go.mod` 锁定的 SDK 构建 CLI，运行测试和声明检查。共享动作打包并核验五个平台的归档与二进制，在隔离的 Core 中安装并启用本机包，成功后自动发布。打包时通过 `GOFLAGS=-tags=setu_external_assets` 保持资源外置。
+
+本地打包省略 `--prepare-only`。
 
 ```fish
 bash scripts/release.sh v0.1.0 FlanChanXwO/alonabot-plugin-setu
 ```
 
-脚本校验标签/版本、source/仓库及两份 changelog，重建 `dist/`，打包五个目标并检查每个归档内的 `LICENSE`。`dist/notes.md` 分为 `## English` 与 `## 简体中文`，跳过首个版本标题，将分类统一为 `###` 并保留 fenced code。工作流将归档和说明发布为 GitHub Release。源码下载由 GitHub 提供。
+脚本重建 `dist/`，打包五个目标。`dist/notes.md` 分为 `## English` 与 `## 简体中文`，跳过首个版本标题，将分类统一为 `###` 并保留 fenced code。源码下载由 GitHub 提供。
 
 重试失败发行前，先读取首个错误并解决原因。
 
