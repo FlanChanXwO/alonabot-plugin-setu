@@ -80,7 +80,7 @@
 
 ## 本地验证与打包
 
-本版本需要 **Core 0.7**（组件协议 3.0）。从源码构建时使用 `go.mod` 锁定的 SDK 与配套 CLI，并成套升级 Core 和全部组件，协议 2 的包无法在这个 Core 上运行。
+本版本使用 AlonaBot SDK v0.8.0 构建，采用**组件协议 3.0**，建议配套使用 Core v0.8.0。从源码构建时，请使用与 `go.mod` 中 SDK 版本匹配的 CLI。从协议 2 升级时，请一起更新 Core 和所有组件。
 
 使用与本仓 `go.mod` 匹配的 SDK 与 CLI，运行 `alonabot run .` 后在控制台输入「来份色图」。该命令访问真实图源；离线验证见[开发指南](docs/agent/development.md)。
 
