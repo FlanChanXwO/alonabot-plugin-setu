@@ -3,7 +3,7 @@ module github.com/FlanChanXwO/alonabot-plugin-setu
 go 1.27.5
 
 require (
-	github.com/AlonaBot/AlonaBot v0.7.0
+	github.com/AlonaBot/AlonaBot v0.8.0
 	gorm.io/gorm v1.31.2
 )
 

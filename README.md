@@ -80,7 +80,7 @@ The next view after a refresh draws a new result. The official Agent can call `g
 
 ## Test and package locally
 
-This version requires **Core 0.7** (component protocol 3.0). Build from source with the SDK pinned in `go.mod` and its matching CLI. Upgrade Core and all components together; protocol 2 packages cannot run on this Core.
+This release was built with AlonaBot SDK v0.8.0 and uses **component protocol 3.0**. We recommend Core v0.8.0. For source builds, use the CLI matching the SDK in `go.mod`. When migrating from protocol 2, upgrade Core and all components together.
 
 Use the SDK and matching CLI specified by `go.mod`. Run `alonabot run .` and enter “来份色图” in the console. This accesses the live image source; see the [development guide](docs/agent/development.md) for offline checks.
 
